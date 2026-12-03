@@ -26,9 +26,9 @@ final class OfferBubble {
         this.events = events;
     }
 
-    /** Over the animal while it offers a quest by day, else gone; call it every frame. */
-    void update(Quest offered, boolean night) {
-        boolean show = offered != null && !night && !animal.isTakingAGift() && animal.getStage() != null;
+    /** Over the animal while it offers a quest, unless hidden (by night, resting), else gone; call it every frame. */
+    void update(Quest offered, boolean hidden) {
+        boolean show = offered != null && !hidden && !animal.isTakingAGift() && animal.getStage() != null;
         if (show && bubble == null) {
             Item picture = offered.getIcon().create(resources);
             bubble = new PictureBubble(resources, offered.getIcon().getName(), picture.getPicture());

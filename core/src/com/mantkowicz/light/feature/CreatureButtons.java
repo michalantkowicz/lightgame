@@ -1,7 +1,6 @@
 package com.mantkowicz.light.feature;
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.mantkowicz.light.actor.Creature;
@@ -11,15 +10,14 @@ import com.mantkowicz.light.board.Tile;
 import com.mantkowicz.light.board.TileOccupant;
 import com.mantkowicz.light.character.Player;
 import com.mantkowicz.light.context.GameContext;
+import com.mantkowicz.light.event.BackpackItemEjectedEvent;
 import com.mantkowicz.light.ui.hud.ActionButton;
-import com.mantkowicz.light.ui.hud.Hud;
-import com.mantkowicz.light.ui.hud.ItemFlights;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 
-/** What the buttons over creatures need ({@link CreatureFeature}, {@link QuestFeature}): who is near, what is carried. */
+/** What the buttons over creatures need ({@link CreatureFeature}, {@link QuestFeature}): who is near, what is carried, taking it out. */
 final class CreatureButtons {
     private CreatureButtons() {
     }
@@ -60,22 +58,28 @@ final class CreatureButtons {
     }
 
     /** A round button over the creature, on the UI stage: it fades out once it isn't {@code available}. */
-    static ActionButton add(GameContext context, String name, TextureRegion picture, Runnable onClick,
+    static ActionButton add(GameContext context, Giving giving, String name, TextureRegion picture, Runnable onClick,
             BooleanSupplier available, Creature over) {
         ActionButton button = new ActionButton(context, name, picture, new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 onClick.run();
             }
-        }, available, over.getActor());
+        }, () -> !giving.isOn() && available.getAsBoolean(), over.getActor()); // all fade while something is given
         context.getUiStage().addActor(button);
         return button;
     }
 
-    /** A picture of the item flies from its slot ({@link ItemFlights#QUEST_SLOT}: the quest's) to the creature. */
-    static void flyTo(GameContext context, Hud hud, Item item, int fromSlot, Creature creature) {
-        Vector2 screen = context.getGameStage().stageToScreenCoordinates(new Vector2(creature.getCenter()));
-        hud.getFlights().toScreen(nameOf(item), item.getPicture(), fromSlot, screen);
+    /** Takes one of this kind out of the backpack (its slot shakes): the first slot with it, else null. */
+    static Item takeOut(GameContext context, Player player, Item kind) {
+        int slot = slotWith(player, kind);
+        return slot < 0 ? null : takeOut(context, player, slot);
+    }
+
+    /** Takes what is in this backpack slot out (the slot shakes). */
+    static Item takeOut(GameContext context, Player player, int slot) {
+        context.getGameEventService().post(new BackpackItemEjectedEvent(slot));
+        return player.getInventory().take(slot);
     }
 
     /** What an item is called in the flights, e.g. "carrot", "milk". */

@@ -14,16 +14,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Items flying out of the HUD's slots, in an arc, drawn over everything: given to an animal, an item flies from its
- * slot (a backpack slot or the quest's) to the animal on the map; carried when a quest wants it, it flies from its
- * backpack slot into the quest's slot (which shows it once it has landed). Only a picture: what happens to the item
- * has happened already.
+ * Items flying between the HUD's slots, in an arc, drawn over everything: carried when a quest wants it, an item flies
+ * from its backpack slot into the quest's slot (which shows it once it has landed). Only a picture: the item is in the
+ * quest's slot already.
  */
 public class ItemFlights {
-    /** {@link #toScreen}'s and {@link #toQuestSlot}'s slot for the quest's slot, besides the backpack's 0, 1, 2. */
+    /** The quest's slot, besides the backpack's 0, 1, 2. */
     public static final int QUEST_SLOT = -1;
-    /** How long a flight to the map takes (what the animal gives back comes once it has landed). */
-    public static final float TO_MAP_SECONDS = 0.8f;
     /** How long a flight between slots takes, how much higher than the higher of its ends it goes, how big it ends. */
     private static final float SECONDS = 0.5f, ARC = 90, END_SCALE = 0.8f;
 
@@ -38,23 +35,6 @@ public class ItemFlights {
 
     void setQuestPanel(QuestPanel questPanel) {
         this.questPanel = questPanel;
-    }
-
-    /**
-     * The item flies from a slot to this point of the screen (pixels, y down; e.g. an animal on the map).
-     *
-     * @param name what it shows, e.g. "carrot" (for tests)
-     */
-    public void toScreen(String name, TextureRegion picture, int fromSlot, Vector2 screen) {
-        if (hud.getStage() == null) {
-            return;
-        }
-        Vector2 to = hud.stageToLocalCoordinates(hud.getStage().screenToStageCoordinates(screen.cpy()));
-        if (fromSlot == QUEST_SLOT) {
-            questPanel.holdFor(TO_MAP_SECONDS); // the row stays until it has landed, even if the quest is done
-        }
-        fly(name, picture, middleOf(slot(fromSlot)), to, TO_MAP_SECONDS, () -> {
-        });
     }
 
     /** The item flies from a backpack slot into the quest's slot, which shows it once it has landed. */

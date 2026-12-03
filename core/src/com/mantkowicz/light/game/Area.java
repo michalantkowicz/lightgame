@@ -29,6 +29,7 @@ import com.mantkowicz.light.feature.DoorFeature;
 import com.mantkowicz.light.feature.DoorToolFeature;
 import com.mantkowicz.light.feature.Feature;
 import com.mantkowicz.light.feature.FishingFeature;
+import com.mantkowicz.light.feature.Giving;
 import com.mantkowicz.light.feature.GrassCuttingFeature;
 import com.mantkowicz.light.feature.GrassFeature;
 import com.mantkowicz.light.feature.MenuFeature;
@@ -92,6 +93,8 @@ final class Area {
     private CollectFeature collecting;
     private CreatureFeature creatures;
     private QuestFeature questFeature;
+    /** Giving a creature something, step by step; null without a player. */
+    private Giving giving;
     /** The quests of the whole game (the same on every map). */
     private final QuestJournal quests;
     private DoorFeature doors;
@@ -188,9 +191,11 @@ final class Area {
             collecting = new CollectFeature(context, player, quests);
             features.add(collecting);
             Hud hud = hudProvider.hud(context, player);
-            creatures = new CreatureFeature(context, player, hud, quests);
+            giving = new Giving(context, player, hud); // giving a creature something, step by step
+            features.add(giving);
+            creatures = new CreatureFeature(context, player, hud, quests, giving);
             features.add(creatures);
-            questFeature = new QuestFeature(context, player, hud, quests); // after the creatures: its hint over theirs
+            questFeature = new QuestFeature(context, player, hud, quests, giving); // after the creatures: its hint over theirs
             creatures.setQuests(questFeature);
             features.add(questFeature);
             features.add(new SwapFeature(player, hud, collecting)); // before every tool: it comes first

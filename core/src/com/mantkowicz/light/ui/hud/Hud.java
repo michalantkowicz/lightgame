@@ -139,7 +139,7 @@ public class Hud extends Group {
     private void placeQuestPanel() {
         if (questPanel != null && !backpack.getSlots().isEmpty()) {
             Actor first = backpack.getSlots().get(0);
-            questPanel.setPosition(row.getX() + first.getX(),
+            questPanel.setHome(row.getX() + first.getX(),
                     row.getY() + first.getY() + first.getHeight() + BackpackSlots.SLOT_GAP);
         }
     }
@@ -238,6 +238,14 @@ public class Hud extends Group {
         if (settings != null) {
             settings.remove();
             openSettings();
+        }
+    }
+
+    /** The bubble over the face goes at once (e.g. while something is given). */
+    public void hideBubble() {
+        if (bubble != null) {
+            bubble.remove();
+            bubble = null;
         }
     }
 

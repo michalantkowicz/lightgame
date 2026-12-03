@@ -7,7 +7,6 @@ import com.mantkowicz.light.actor.Item;
 import com.mantkowicz.light.board.Tile;
 import com.mantkowicz.light.character.Player;
 import com.mantkowicz.light.context.GameContext;
-import com.mantkowicz.light.event.BackpackItemEjectedEvent;
 import com.mantkowicz.light.quest.QuestJournal;
 import com.mantkowicz.light.resources.UiImage;
 import com.mantkowicz.light.ui.hud.ActionButton;
@@ -22,8 +21,8 @@ import java.util.List;
  * <li>it can be stroked: a button with a hand (on the left); tapping it strokes the creature: it stands still while
  * the hand fades out, then shows its hearts (not covered by the button), and a heart floats up over the player;</li>
  * <li>it can be fed: a button with its favourite thing (right of the hand), whenever what it does allows it (not while
- * it walks or eats, not at night). Tapping it takes one out of the backpack (its slot shakes) and gives it to the
- * creature, which eats it; when the player doesn't carry one, the button shakes and the face says "find" with the
+ * it walks or eats, not at night). Tapping it gives the creature one ({@link Giving}: the buttons go, it is held up
+ * over the player, then hops over to the creature, which eats it; only then it leaves the backpack); when the player doesn't carry one, the button shakes and the face says "find" with the
  * thing's picture (also what the HUD's hint button says next to it). Tapping the backpack slot with it does the same
  * as the button ({@link #giveFrom}).</li>
  * </ul>
@@ -49,6 +48,7 @@ public class CreatureFeature implements PlayerFeature {
 
     private final GameContext context;
     private final QuestJournal quests;
+    private final Giving giving;
     private final Player player;
     private final Hud hud;
     private final TextureRegion hand, heart;
@@ -58,9 +58,13 @@ public class CreatureFeature implements PlayerFeature {
     /** Stroked: the small heart floats up over the player once the hand has faded out. */
     private boolean heartAfterTheHand;
 
-    /** @param quests the quests of the whole game: what one waits for has the quest's button, not the favourite's */
-    public CreatureFeature(GameContext context, Player player, Hud hud, QuestJournal quests) {
+    /**
+     * @param quests the quests of the whole game: what one waits for has the quest's button, not the favourite's
+     * @param giving gives the creature its favourite, step by step
+     */
+    public CreatureFeature(GameContext context, Player player, Hud hud, QuestJournal quests, Giving giving) {
         this.quests = quests;
+        this.giving = giving;
         this.context = context;
         this.player = player;
         this.hud = hud;
@@ -76,6 +80,9 @@ public class CreatureFeature implements PlayerFeature {
     @Override
     public void run(float delta) {
         heartOnceTheHandIsGone();
+        if (giving.isOn()) {
+            return; // its buttons have gone while something is given
+        }
         List<Creature> near = CreatureButtons.nextTo(player, context.getBoardService());
         Creature feeding = creatureToFeed(near);
         if (feeding != null && CreatureButtons.slotWith(player, feeding.getFavourite()) < 0) {
@@ -84,13 +91,14 @@ public class CreatureFeature implements PlayerFeature {
             hud.resetHint();
         }
         if (feeding != null && !CreatureButtons.isShown(giveButton)) {
-            giveButton = CreatureButtons.add(context, "GIVE", feeding.getFavourite().getPicture(), () -> give(feeding),
+            giveButton = CreatureButtons.add(context, giving, "GIVE", feeding.getFavourite().getPicture(),
+                    () -> give(feeding),
                     () -> canGive(feeding), feeding);
             giveButton.setPlace(GIVE_PLACE);
         }
         Creature strokable = strokableCreature(near, feeding);
         if (strokable != null && !CreatureButtons.isShown(strokeButton)) {
-            strokeButton = CreatureButtons.add(context, "STROKE", hand, () -> stroke(strokable),
+            strokeButton = CreatureButtons.add(context, giving, "STROKE", hand, () -> stroke(strokable),
                     () -> canStroke(strokable), strokable);
             strokeButton.setPlace(STROKE_PLACE);
         }
@@ -142,13 +150,13 @@ public class CreatureFeature implements PlayerFeature {
         if (!canGive(creature)) {
             return; // a fading button catches the click but does nothing
         }
-        int slot = CreatureButtons.slotWith(player, creature.getFavourite());
-        if (slot < 0) {
+        if (CreatureButtons.slotWith(player, creature.getFavourite()) < 0) {
             giveButton.shake(); // nothing to give: the face says what to find
             hud.showHint();
             return;
         }
-        handOver(slot, creature);
+        giving.start(creature, creature.getFavourite(),
+                () -> CreatureButtons.takeOut(context, player, creature.getFavourite()), creature::give);
     }
 
     /**
@@ -165,16 +173,17 @@ public class CreatureFeature implements PlayerFeature {
         if (feeding == null || !feeding.getFavourite().isSameKindAs(player.getInventory().getItems().get(slot))) {
             return false;
         }
-        handOver(slot, feeding);
+        giving.start(feeding, feeding.getFavourite(), () -> fromSlotOrAny(slot, feeding.getFavourite()),
+                feeding::give);
         return true;
     }
 
-    /** Takes the item out of the backpack slot (the HUD shakes it), it flies to the creature, which gets it. */
-    private void handOver(int slot, Creature creature) {
-        Item item = player.getInventory().take(slot);
-        context.getGameEventService().post(new BackpackItemEjectedEvent(slot));
-        CreatureButtons.flyTo(context, hud, item, slot, creature);
-        creature.give(item);
+    /** What is in this backpack slot if it is still of this kind, else any of this kind in the backpack, else null. */
+    private Item fromSlotOrAny(int slot, Item kind) {
+        if (kind.isSameKindAs(player.getInventory().getItems().get(slot))) {
+            return CreatureButtons.takeOut(context, player, slot);
+        }
+        return CreatureButtons.takeOut(context, player, kind);
     }
 
     private boolean canStroke(Creature creature) {

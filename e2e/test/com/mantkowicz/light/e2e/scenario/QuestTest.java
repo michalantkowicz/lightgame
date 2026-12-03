@@ -84,7 +84,9 @@ class QuestTest {
         game.clickButton("QUEST");
         game.frames(2);
         assertTrue(game.quest().startsWith("testCarrotForMilk COW_FACE -> carrot slot=- line=100% "), game.quest());
-        assertTrue(game.questPanelShown(), "the row over the backpack shows it");
+        assertTrue(game.questIntroShown(), "first it shows itself in the middle of the screen");
+        game.waitForQuestIntro();
+        assertTrue(game.questPanelShown(), "then the row over the backpack shows it");
         assertEquals("none", game.questOffered(Kind.COW));
         game.frames(30);
         assertEquals("none", game.cowBubble(), "no bubble while it goes on");
@@ -119,12 +121,18 @@ class QuestTest {
         assertEquals(List.of(), game.buttonAlphas("GIVE"), "its favourite is the same: only the quest's button");
         game.clickButton("DELIVER");
         game.frames(2);
-        assertTrue(List.of("EATING", "GETTING_UP").contains(game.cowState()), "the cow eats it: " + game.cowState());
-        assertEquals("none", game.quest(), "done");
+        assertEquals("waiting", game.giving(), "first the buttons go");
+        game.seconds(1);
+        assertEquals("carrot held", game.giving(), "then the rabbit holds the carrot up...");
+        assertTrue(game.quest().contains("slot=Carrot"), "...still in the quest's slot: " + game.quest());
         assertTrue(game.describeHud().contains("backpack: [Carrot, -, -]"),
                 "given from the slot: " + game.describeHud());
-        assertTrue(game.questPanelShown(), "the row stays while the carrot flies to the cow");
-        assertEquals(List.of(), game.itemsOnGround(), "no milk before the carrot has landed");
+        assertEquals(List.of(), game.buttonAlphas("STROKE").stream().filter(alpha -> alpha > 0).toList(),
+                "no buttons meanwhile");
+        game.finishGiving();
+        assertTrue(List.of("EATING", "GETTING_UP").contains(game.cowState()), "the cow eats it: " + game.cowState());
+        assertEquals("none", game.quest(), "done once it landed (out of the slot)");
+        assertEquals(List.of(), game.itemsOnGround(), "no milk yet");
         boolean hearts = false;
         for (int frame = 0; frame < 15 * 60 && game.itemsOnGround().isEmpty(); frame++) {
             game.frames(1);
@@ -136,6 +144,9 @@ class QuestTest {
         assertTrue(game.itemsOnGround().stream().anyMatch(item -> item.startsWith("Milk cell=")),
                 "then its milk landed next to it: " + game.itemsOnGround());
         assertFalse(game.questPanelShown(), "the row over the backpack is gone");
+        assertEquals(List.of(), game.buttonAlphas("STROKE"), "the cow rests after its quest: no buttons...");
+        assertEquals(List.of(), game.buttonAlphas("QUEST"));
+        assertEquals("none", game.questOffered(Kind.COW), "...no new quest");
         assertFalse(game.crashed());
     }
 
@@ -150,7 +161,12 @@ class QuestTest {
         game.seconds(3);
         game.clickButton("QUEST");
         game.frames(2);
-        assertTrue(game.questPanelShown(), "first the row with the empty slot...");
+        assertTrue(game.questIntroShown(), "first the quest shows itself in the middle of the screen...");
+        game.seconds(3);
+        assertTrue(game.describeHud().contains("backpack: [Carrot, -, -]"),
+                "...meanwhile it stays " + game.describeHud());
+        game.waitForQuestIntro();
+        assertTrue(game.questPanelShown(), "...then the row with the empty slot over the backpack...");
         assertTrue(game.quest().contains("slot=-"), game.quest());
         assertTrue(game.describeHud().contains("backpack: [Carrot, -, -]"), game.describeHud());
         game.seconds(0.9f);
@@ -163,9 +179,8 @@ class QuestTest {
         assertEquals(List.of(), game.flyingItems(), "landed");
         assertEquals(List.of(1f), game.buttonAlphas("DELIVER"));
         game.clickButton("DELIVER");
-        game.frames(2);
+        game.finishGiving();
         assertEquals("none", game.quest());
-        assertEquals(List.of("carrot"), game.flyingItems(), "it flies from the quest's slot to the cow");
         assertFalse(game.crashed());
     }
 
@@ -271,14 +286,16 @@ class QuestTest {
         game.clickButton("QUEST");
         game.seconds(2);
         game.clickButton("DELIVER");
-        game.frames(2);
+        game.finishGiving();
         assertEquals("none", game.quest(), "the first one done");
         String offered = "none";
-        for (int frame = 0; frame < 5 * 60 && "none".equals(offered); frame++) {
+        int frames = 0;
+        for (; frames < 20 * 60 && "none".equals(offered); frames++) {
             game.frames(1);
             offered = game.questOffered(Kind.COW);
         }
         assertEquals("testPushyCornForEgg", offered, "then the second");
+        assertTrue(frames >= 10 * 60, "after the cow rested 10 s: " + frames / 60f + " s");
         assertFalse(game.crashed());
     }
 
@@ -302,6 +319,7 @@ class QuestTest {
         game.clickButton("QUEST");
         game.frames(2);
         assertFalse("none".equals(game.quest()), "started");
+        game.waitForQuestIntro();
         return game;
     }
 

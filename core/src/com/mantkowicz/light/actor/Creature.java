@@ -22,8 +22,14 @@ public interface Creature extends TileOccupant {
     /** Can it be given something now (its favourite, or what its quest waits for)? */
     boolean canBeFed();
 
-    /** Gives it its favourite thing, or what its quest waited for: it eats it, happy. */
+    /** Gives it its favourite thing, or what its quest waited for: it eats it, happy (and no longer waits). */
     void give(Item item);
+
+    /** Something is about to be given to it: it stops where it is, doing nothing, until it gets it. */
+    void awaitGift();
+
+    /** Nothing is given after all: it goes on with what it was doing. */
+    void stopAwaitingGift();
 
     /** Would it like to be stroked right now? */
     boolean canBeStroked();

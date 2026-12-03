@@ -73,6 +73,11 @@ public abstract class FarmAnimal extends SpriteActor implements Creature {
      * it was. What lives in the animal itself (what it is doing, its wait, its bubble) starts again on the other side,
      * so a new field that must not start again belongs here.
      */
+    /** How long it rests after a quest is done: no quests, no buttons, no bubbles. */
+    public static final float QUIET_AFTER_QUEST_SECONDS = 10;
+    /** Something is about to be given to it: its state machine waits (it stays as it is). */
+    private boolean awaitingGift;
+
     static final class Shared {
         /** Seconds since its last meal (from the start: long enough, it can be fed at once). */
         float sinceFed = SECONDS_BETWEEN_MEALS;
@@ -86,6 +91,8 @@ public abstract class FarmAnimal extends SpriteActor implements Creature {
         final BedtimeTrip.State bedtime = new BedtimeTrip.State();
         /** Its quests, for good. */
         CreatureQuests quests;
+        /** After a quest is done it rests this long: no quests, no buttons, no bubbles. */
+        float quietFor;
     }
 
     /**
@@ -120,12 +127,15 @@ public abstract class FarmAnimal extends SpriteActor implements Creature {
             timeLeft -= delta;
             shared.sinceFed += delta;
             shared.sinceStroked += delta;
-            offer.update(shared.quests.getOffered(), shared.night);
+            shared.quietFor = Math.max(0, shared.quietFor - delta);
+            offer.update(shared.quests.getOffered(), shared.night || isQuiet());
             if (sleepingTheNight) {
                 zzz.keepOver(this);
                 dream.dream(this, favourite.getPicture(), delta);
             }
-            think();
+            if (!awaitingGift) {
+                think(); // waiting for a gift it stays as it is
+            }
         });
         if (Debug.isOn(STATE_LABELS)) {
             addPlugin(new StateLabelPlugin(this, resources, this::getStateName));
@@ -186,7 +196,7 @@ public abstract class FarmAnimal extends SpriteActor implements Creature {
      */
     @Override
     public boolean canBeStroked() {
-        return !shared.night && isStrokable() && shared.sinceStroked >= SECONDS_BETWEEN_STROKES;
+        return !shared.night && !isQuiet() && isStrokable() && shared.sinceStroked >= SECONDS_BETWEEN_STROKES;
     }
 
     /**
@@ -195,7 +205,7 @@ public abstract class FarmAnimal extends SpriteActor implements Creature {
      */
     @Override
     public boolean canBeFed() {
-        return !shared.night && isFeedable() && shared.sinceFed >= SECONDS_BETWEEN_MEALS;
+        return !shared.night && !isQuiet() && isFeedable() && shared.sinceFed >= SECONDS_BETWEEN_MEALS;
     }
 
     /**
@@ -230,7 +240,28 @@ public abstract class FarmAnimal extends SpriteActor implements Creature {
 
     @Override
     public void give(Item item) {
+        awaitingGift = false;
         MessageManager.getInstance().dispatchMessage(null, getBrain(), MESSAGE_GIFT);
+    }
+
+    @Override
+    public void awaitGift() {
+        awaitingGift = true;
+    }
+
+    @Override
+    public void stopAwaitingGift() {
+        awaitingGift = false;
+    }
+
+    /** Its quest is done: it rests a while ({@link #QUIET_AFTER_QUEST_SECONDS}), no quests, buttons or bubbles. */
+    public void restAfterQuest() {
+        shared.quietFor = QUIET_AFTER_QUEST_SECONDS;
+    }
+
+    /** Is it resting after a quest (nothing to offer, nothing to take)? */
+    public boolean isQuiet() {
+        return shared.quietFor > 0;
     }
 
     @Override

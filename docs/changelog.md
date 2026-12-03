@@ -1514,18 +1514,39 @@ Stardew Valley's; the owner picked "bite, then catch the leap").
   the shape until it lands). Owner: first the row with the empty slot, then, a second later, the item hops in
   (`QuestFeature.SLOT_EMPTY_SECONDS`). First it was tossed up and caught over the player on the map (`FloatingPicture.tossOver`,
   kept); owner: a flight from slot to slot is better.
-- **Giving flies**: what is given to an animal (a quest's thing, from the golden slot or the backpack, and the
-  favourite) flies in an arc from its slot to the animal on the map (`CreatureButtons.flyTo`). Only a picture: the
-  animal gets it at the tap, as before. Owner: one after the other, so the flight to the animal is slower (0.8 s,
-  `ItemFlights.TO_MAP_SECONDS`); the quest row stays until it has landed, its slot empty (`QuestPanel.holdFor`).
-  Then the animal eats it and shows its hearts, and only then (owner: "heart animation and THEN milk") what the
-  quest gives comes out of it (`FarmAnimal.isTakingAGift`: getting up for it, eating, the hearts; at most 10 s).
-  Meanwhile no quest bubble or QUEST button covers the hearts (a quest offered again at once waits too).
+- **Giving, step by step** (`feature.Giving`, for the favourite and a quest's thing; owner, after first trying a
+  flight from the HUD's slot to the animal: "I don't like the animation of giving things from a stock"): at the tap
+  every action button over the player and the animal fades out and the bubbles go (the face's, the quest offer); the
+  animal stops where it is and waits (`Creature.awaitGift`: its state machine pauses, standing or lying). After 1 s a
+  picture of the thing shows just above the rabbit's head (owner: a little higher than first), jumping up and down
+  once (0.5 s), held up a moment; 0.9 s later it hops over to the animal (0.6 s, an arc, ending as high over its head
+  as it started over the rabbit's). As it lands the thing leaves its slot (the golden one first; it stays there until
+  then: owner, a hop out of the slot before was too much) and the animal gets it: it eats it (getting up first when
+  lying), shows its hearts, and only then what the quest gives comes out of it (owner: "heart animation and THEN
+  milk"; `FarmAnimal.isTakingAGift`, at most 10 s). Thrown out of its slot meanwhile, nothing is given. So the animal
+  now eats about 2.5 s after the tap, not at once.
+- **A quest shows itself first** (owner; `ui.hud.QuestIntro`): started, the quest row's brown button appears 2.6 times
+  as big in the middle of the screen (owner: 2 was too small), empty, its pictures in its middle (there they stay:
+  owner, making room for the X moved them and broke the padding; the X's button sits 20 px out of the corner instead
+  of 14, clear of the face); the animal's face pops in, then the arrow, then what it wants; then it shrinks and flies
+  down over the backpack. There the golden slot pops in with the wanted thing inside, which shakes and turns into its
+  dark brown shape (owner's pick of two readings: the thing turns into its shape; and the slot belongs there, not in
+  the middle of the screen), and the X and the time line fade in (4.8 s in all). Meanwhile it is drawn over everything
+  (the HUD comes to the front: owner, it was under the action buttons), nothing on it can be tapped, and a carried
+  thing waits to go into the slot. `GameDriver.waitForQuestIntro`.
+- **No feeding itself next to the rabbit** (owner: "the creature should never eat when the player is next to it"):
+  with the rabbit next to it or coming to it (`character.PlayerNearby`, the chicken's old `isPlayerNear`), the cow
+  doesn't graze (it stops grazing and chewing) and a chicken doesn't peck at the ground: it stands, idle, so its
+  buttons stay. A chicken going for a crop goes on. `CowTest.itGrazesOnlyWithTheRabbitAway`; the chickens' test next
+  to the rabbit now expects no pecking.
+- **Rest after a quest** (owner): a quest done, the animal rests 10 s (`FarmAnimal.restAfterQuest`,
+  `QUIET_AFTER_QUEST_SECONDS`, in `Shared`): no quests offered, no action buttons, no bubbles. Meanwhile no quest
+  bubble or QUEST button covers the hearts either.
   The next wanted thing picked up goes into the slot, even with a full backpack (`PlayerCollectResolver`); tapping the
   slot throws it out (`PlayerCollectResolver.QUEST_SLOT`); cancelled or out of time it jumps out, gone with no room.
 - Small helpers moved out to stay inside PMD: `feature.CreatureButtons` (who is next to the player, which slot,
   adding a button), `character.OfferBubble`.
-- Tests: `QuestTest` (8), the cow's and chickens' wish tests rewritten for favourites, `DayNightTest` dreams, the
+- Tests: `QuestTest` (11), the cow's and chickens' wish tests rewritten for favourites, `DayNightTest` dreams, the
   chicken's door test now carries its quest. Test-only quests via `GameDriver.registerQuest`. No golden changed.
 - Played by three rounds of Haiku play-testers through `GameDriver` (quests and the panel; favourites, night and
   level 1; doors and edge cases). One bug: an animal with two quests always offered the first again; it now asks them

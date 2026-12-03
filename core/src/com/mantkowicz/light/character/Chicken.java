@@ -180,33 +180,6 @@ public class Chicken extends FarmAnimal implements Sheltered {
     }
 
     /**
-     * Is the rabbit right next to it (diagonally too) or on its way to a tile next to it? Then it doesn't walk away:
-     * it may be hard to catch, but it never runs from the rabbit coming to it.
-     */
-    boolean isPlayerNear() {
-        Player player = findPlayer();
-        Tile tile = getTile();
-        return player != null && tile != null && (isNextTo(tile, player.getTile())
-                || isNextTo(tile, player.getWalkTarget()));
-    }
-
-    private static boolean isNextTo(Tile tile, Tile other) {
-        return other != null && (other == tile || tile.getNeighbours().contains(other));
-    }
-
-    private Player findPlayer() {
-        if (getStage() == null) {
-            return null;
-        }
-        for (com.badlogic.gdx.scenes.scene2d.Actor actor : getStage().getActors()) {
-            if (actor instanceof Player player) {
-                return player;
-            }
-        }
-        return null;
-    }
-
-    /**
      * Its love row (the bird with happy eyes) and over it the hearts: the pack draws them on the row above, so they
      * play as a picture of their own one frame higher.
      */

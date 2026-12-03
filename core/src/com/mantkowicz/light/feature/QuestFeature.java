@@ -16,7 +16,6 @@ import com.mantkowicz.light.resources.ResourcesService;
 import com.mantkowicz.light.ui.collect.ItemThrower;
 import com.mantkowicz.light.ui.hud.ActionButton;
 import com.mantkowicz.light.ui.hud.Hud;
-import com.mantkowicz.light.ui.hud.ItemFlights;
 
 import java.util.List;
 
@@ -28,12 +27,13 @@ import java.util.List;
  * (on the right of the row); tapping it starts the quest; with another quest going on, it shakes;</li>
  * <li>next to the creature whose quest waits for something, while it can be given something: a button with that thing
  * (instead of its favourite's when that is the same thing); tapping it gives it one, from the quest's slot first, else
- * from the backpack (it flies from its slot to the creature, which eats it, and the quest goes on); without one the button shakes and the face says
+ * from the backpack ({@link Giving}: the buttons go, it is held up over the player, then hops over to the creature,
+ * which eats it as it lands, when it leaves its slot, and the quest goes on; a quest done, the creature rests a while, {@link FarmAnimal#restAfterQuest}); without one the button shakes and the face says
  * "find" with it (so does the hint). Tapping a backpack slot with it does the same ({@link #deliverFrom});</li>
  * <li>what the quest waits for, carried in the backpack, goes into the quest's slot a second after the slot is shown
  * empty (the backpack slot shakes, it flies over into the quest's slot);</li>
- * <li>what a quest gives (once what it was given has flown over to it, and it has eaten it and shown its hearts)
- * lands next to the creature (as from a chest), else next to the player, else in the
+ * <li>what a quest gives (once the creature has eaten what it was given and shown its hearts) lands next to the
+ * creature (as from a chest), else next to the player, else in the
  * backpack; what was in the quest's slot when the quest was cancelled or ran out jumps out next to the player, and
  * with nowhere to land, it is gone (tapped, the slot throws its thing out as a backpack slot does: {@code
  * PlayerCollectResolver}).</li>
@@ -49,20 +49,23 @@ public class QuestFeature implements PlayerFeature {
     private final Player player;
     private final Hud hud;
     private final QuestJournal journal;
+    private final Giving giving;
     private final ResourcesService resources;
     private final ItemThrower thrower;
     private ActionButton questButton;
-    /** What the animal gives back comes once what it was given has flown over to it... */
-    private float rewardsWait;
-    /** ...and it has eaten it and shown its hearts, but not later than this. */
+    /** What the animal gives back comes once it has eaten what it was given and shown its hearts, but not later. */
     private float giftWait;
     /** How long the quest's slot has been empty while a quest goes on. */
     private float slotEmptyFor;
     /** The creature whose quest bubble the start button hides, or null. */
     private Creature hidingOffer;
 
-    /** @param journal the quests of the whole game */
-    public QuestFeature(GameContext context, Player player, Hud hud, QuestJournal journal) {
+    /**
+     * @param journal the quests of the whole game
+     * @param giving  gives the creature what its quest waits for, step by step
+     */
+    public QuestFeature(GameContext context, Player player, Hud hud, QuestJournal journal, Giving giving) {
+        this.giving = giving;
         this.context = context;
         this.player = player;
         this.hud = hud;
@@ -77,6 +80,9 @@ public class QuestFeature implements PlayerFeature {
         intoTheSlot(delta);
         rewardsOnceReady(delta);
         throwOutEjected();
+        if (giving.isOn()) {
+            return; // its buttons and bubbles have gone while something is given
+        }
         Creature asking = askingCreature();
         Thing waited = asking == null ? null : journal.waitingFrom(quests(asking));
         if (waited != null && !hasAny(waited)) {
@@ -94,11 +100,12 @@ public class QuestFeature implements PlayerFeature {
     /** A button over the creature: what its quest waits for (to give it), else the quest it offers (to start it). */
     private void addButton(Creature asking, Thing waited) {
         if (waited != null) {
-            questButton = CreatureButtons.add(context, "DELIVER", waited.create(resources).getPicture(),
+            questButton = CreatureButtons.add(context, giving, "DELIVER", waited.create(resources).getPicture(),
                     () -> deliver(asking), () -> isWaitingFor(asking), asking);
         } else {
             Quest offered = quests(asking).getOffered();
-            questButton = CreatureButtons.add(context, "QUEST", offered.getIcon().create(resources).getPicture(),
+            questButton = CreatureButtons.add(context, giving, "QUEST",
+                    offered.getIcon().create(resources).getPicture(),
                     () -> start(asking), () -> isOffering(asking), asking);
             asking.setOfferShown(false);
             hidingOffer = asking;
@@ -168,27 +175,38 @@ public class QuestFeature implements PlayerFeature {
             return;
         }
         Thing waited = journal.waitingFrom(quests(creature));
-        if (waited.matches(journal.getSlot())) {
-            giveTo(creature, journal.takeSlot(), ItemFlights.QUEST_SLOT); // out of the quest's slot first
-            return;
-        }
-        int slot = CreatureButtons.slotWith(player, waited.create(resources));
-        if (slot < 0) {
+        if (!hasAny(waited)) {
             questButton.shake(); // nothing to give: the face says what to find
             hud.showHint();
             return;
         }
-        context.getGameEventService().post(new BackpackItemEjectedEvent(slot)); // its slot shakes
-        giveTo(creature, player.getInventory().take(slot), slot);
+        giving.start(creature, waited.create(resources), () -> takeOut(waited), item -> delivered(creature, item));
     }
 
-    /** The creature gets it (it flies there from its slot), and the quest goes on; its reward comes once it lands. */
-    private void giveTo(Creature creature, Item item, int fromSlot) {
-        CreatureButtons.flyTo(context, hud, item, fromSlot, creature);
-        rewardsWait = ItemFlights.TO_MAP_SECONDS;
-        giftWait = MAX_GIFT_SECONDS;
+    /** One of the thing: out of the quest's slot first, else out of the backpack (its slot shakes); null without any. */
+    private Item takeOut(Thing thing) {
+        if (thing.matches(journal.getSlot())) {
+            return journal.takeSlot();
+        }
+        return CreatureButtons.takeOut(context, player, thing.create(resources));
+    }
+
+    /**
+     * It landed on the creature: it gets it, and its quest goes on (what it gives comes once it has eaten it and shown
+     * its hearts); a quest done, the creature rests a while.
+     */
+    private void delivered(Creature creature, Item item) {
         creature.give(item);
+        CreatureQuests owner = quests(creature);
+        Thing waited = owner == null ? null : journal.waitingFrom(owner);
+        if (waited == null || !waited.matches(item)) {
+            return; // the quest ended meanwhile (out of time): only a meal
+        }
+        giftWait = MAX_GIFT_SECONDS;
         journal.delivered();
+        if (!journal.isRunningFor(owner) && creature instanceof FarmAnimal animal) {
+            animal.restAfterQuest();
+        }
     }
 
     private boolean hasAny(Thing thing) {
@@ -206,8 +224,7 @@ public class QuestFeature implements PlayerFeature {
             Thing waited = quests(creature) == null ? null : journal.waitingFrom(quests(creature));
             Item item = player.getInventory().getItems().get(slot);
             if (waited != null && waited.matches(item) && isWaitingFor(creature)) {
-                context.getGameEventService().post(new BackpackItemEjectedEvent(slot));
-                giveTo(creature, player.getInventory().take(slot), slot);
+                giving.start(creature, item, () -> fromSlotOrAny(slot, waited), given -> delivered(creature, given));
                 return true;
             }
         }
@@ -220,7 +237,8 @@ public class QuestFeature implements PlayerFeature {
      * flies over into the quest's slot.
      */
     private void intoTheSlot(float delta) {
-        boolean empty = journal.isActive() && journal.getSlot() == null;
+        boolean empty = journal.isActive() && journal.getSlot() == null && !giving.isOn()
+                && !hud.getQuestPanel().isShowingIntro(); // first the quest shows itself
         slotEmptyFor = empty ? slotEmptyFor + delta : 0;
         if (slotEmptyFor < SLOT_EMPTY_SECONDS) {
             return;
@@ -260,13 +278,20 @@ public class QuestFeature implements PlayerFeature {
         return null;
     }
 
-    /** What a quest gave comes once what it was given has landed, and the creature has eaten it and shown its hearts. */
+    /** What a quest gave comes once the creature has eaten what it was given and shown its hearts. */
     private void rewardsOnceReady(float delta) {
-        rewardsWait = Math.max(0, rewardsWait - delta);
         giftWait = Math.max(0, giftWait - delta);
-        if (rewardsWait == 0 && !giverTakesItsGift()) {
+        if (!giverTakesItsGift()) {
             handOutRewards();
         }
+    }
+
+    /** What is in this backpack slot if the quest still wants it, else one from the quest's slot or the backpack. */
+    private Item fromSlotOrAny(int slot, Thing thing) {
+        if (thing.matches(player.getInventory().getItems().get(slot))) {
+            return CreatureButtons.takeOut(context, player, slot);
+        }
+        return takeOut(thing);
     }
 
     /** Is the creature whose quest gave the rewards still getting up for, eating or enjoying its gift? */

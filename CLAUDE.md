@@ -63,7 +63,7 @@ design, change the rule on purpose in its own PR.
 - A creature's behaviour is a gdx-ai state machine: a `State` enum next to its class (`CowState` for `Cow`,
   `ChickenState` for `Chicken`, `FrogState` for `Frog`), all its transitions in that one file, no framework on top. What
   farm animals share (one favourite crop, being fed and stroked, dreaming of the favourite at night, quests) is in
-  `FarmAnimal`. The frog is no farm animal: it
+  `FarmAnimal`; next to the rabbit they don't walk away nor feed themselves (`PlayerNearby`). The frog is no farm animal: it
   can't be fed or stroked, keeps more than two tiles from the player and the animals, hops (two hops a tile), blocks
   nobody, jumps into the water with a splash and floats in it (`Tile.isWater`: drawn only with the map's water tileset). `Debug.Tool.STATE_LABELS` shows the states while playing.
 - **Day and night**: one `light.DayClock` for the whole game (`GameScreen` ticks it; tune it in
@@ -79,9 +79,11 @@ design, change the rule on purpose in its own PR.
   `dialog`, `waitFor(crop)`, `give(produce)`), registered by name in `QuestBook`, given to an animal by Tiled's `quests`
   (comma-separated); they go through doors in `FarmAnimal.Shared`. One `QuestJournal` for the game (`GameScreen`):
   one quest at a time, its slot, its time. Offered: a bubble over the animal and a `QUEST` button next to it
-  (`QuestFeature`); going on: a `DELIVER` button, and a row over the backpack, `ui.hud.QuestPanel` (a brown button with
+  (`QuestFeature`); going on: a `DELIVER` button, and a row over the backpack, `ui.hud.QuestPanel` (shown first in the
+  middle of the screen, `QuestIntro`) (a brown button with
   face, arrow, wanted thing and time line, a round X on its corner; the golden quest slot over the third slot). The next wanted thing picked up goes into the slot (`PlayerCollectResolver`), one carried in
-  the backpack too; items fly between the slots and to the animal (`ui.hud.ItemFlights`).
+  the backpack too (it flies over, `ui.hud.ItemFlights`). Giving a creature anything goes step by step
+  (`feature.Giving`: buttons go, held up over the player, hops over); a quest done, the animal rests 10 s.
 - Events go through `GameEventService`; an event class lives next to what it is about (one that carries nothing of the
   game, e.g. `BackpackItemEjectedEvent`, may stay in `event`).
 - The board tracks `TileOccupant`s and `TileContent`s and knows nothing of actors or the map.

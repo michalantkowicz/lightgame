@@ -51,7 +51,12 @@ public class QuestPanel extends Group {
      * The X's round button sticks out of the brown button's top left corner this far (both ways); the pictures start
      * right of it. The line is this far from the button's sides and bottom, this thick.
      */
-    private static final float X_OUT = 14, PICTURES_LEFT = 24, LINE_SIDE = 15, LINE_BOTTOM = 20, LINE_HEIGHT = 8;
+    private static final float X_OUT = 20, LINE_SIDE = 15, LINE_BOTTOM = 20, LINE_HEIGHT = 8;
+    /**
+     * The pictures start this far right of the row's left edge: none, they sit in the middle of the row (owner: making
+     * room for the X moved them and broke the padding; the X's button only overlaps the row's corner).
+     */
+    static final float PICTURES_LEFT = 0;
     /** An animal's face (an emoji) is this many pack pixels wide. */
     private static final float FACE = 28;
     /** The pictures' middles this far down from the button's top (over the line). */
@@ -59,15 +64,23 @@ public class QuestPanel extends Group {
 
     private final ResourcesService resources;
     private final QuestJournal journal;
-    private final Image face = new Image(), wanted = new Image(), slotItem = new Image(), line;
+    private final Image face = new Image(), wanted = new Image(), slotItem = new Image(), introItem = new Image(), line;
+    private final Image track, arrow;
+    private final Group cancel;
     private final Silhouette shape;
     private final Image slot;
+    /** A quest just started shows itself in the middle of the screen first. */
+    private final QuestIntro intro = new QuestIntro(this);
+    /** Its place over the backpack ({@link Hud} sets it). */
+    private float homeX, homeY;
+    /** The quest it shows (a new one plays the intro). */
+    private QuestRun shownRun;
     private final float lineWidth;
+    /** The brown button's width (the golden slot right of it). */
+    private final float rowWidth;
     private String shownThing;
     /** Items flying into the quest's slot: it shows what is in it once they have landed. */
     private int arriving;
-    /** Shown this much longer after the quest has ended (what was given from its slot is still flying). */
-    private float holding;
 
     /**
      * @param width        as wide as the first two backpack slots with the gap between them
@@ -80,6 +93,7 @@ public class QuestPanel extends Group {
             float slotHeight, BooleanSupplier throwOutSlot) {
         this.resources = resources;
         this.journal = journal;
+        this.rowWidth = width;
         setSize(width + gap + slotWidth, slotHeight);
         setTouchable(Touchable.childrenOnly);
 
@@ -98,12 +112,13 @@ public class QuestPanel extends Group {
 
         TextureRegion white = whitePixel();
         lineWidth = width - 2 * LINE_SIDE;
-        addActor(box(white, TRACK, LINE_SIDE, LINE_BOTTOM, lineWidth, LINE_HEIGHT));
+        track = box(white, TRACK, LINE_SIDE, LINE_BOTTOM, lineWidth, LINE_HEIGHT);
+        addActor(track);
         line = box(white, GREEN, LINE_SIDE, LINE_BOTTOM, lineWidth, LINE_HEIGHT);
         addActor(line);
 
-        addPictures(width, slotHeight);
-        addCancelButton(slotHeight);
+        arrow = addPictures(width, slotHeight);
+        cancel = addCancelButton(slotHeight);
 
         slot = new Image(UiStyle.stretching(resources, UiImage.SLOT));
         slot.setBounds(width + gap, 0, slotWidth, slotHeight);
@@ -126,11 +141,13 @@ public class QuestPanel extends Group {
         place(shape, slot.getX() + (slotWidth - shapeSize) / 2f, (slotHeight - shapeSize) / 2f + 3, shapeSize);
         float itemSize = BackpackSlots.ITEM_SIZE; // as in a backpack slot
         place(slotItem, slot.getX() + (slotWidth - itemSize) / 2f, (slotHeight - itemSize) / 2f + 4, itemSize);
+        place(introItem, slot.getX() + (slotWidth - itemSize) / 2f, (slotHeight - itemSize) / 2f + 4, itemSize);
+        introItem.getColor().a = 0;
         setVisible(false);
     }
 
     /** Who asks, an arrow, what for: spread evenly right of the X's button, their middles over the line. */
-    private void addPictures(float width, float height) {
+    private Image addPictures(float width, float height) {
         TextureRegion arrowPicture = resources.getUiImage(UiImage.QUEST_ARROW);
         float faceSize = FACE * FACE_SCALE, pictureSize = 16 * PICTURE_SCALE;
         float arrowWidth = arrowPicture.getRegionWidth() * ARROW_SCALE;
@@ -146,10 +163,11 @@ public class QuestPanel extends Group {
         addActor(arrow);
         x += arrowWidth + gap;
         place(wanted, x, middle - pictureSize / 2f, pictureSize);
+        return arrow;
     }
 
     /** The small beige round button with the red X over the brown button's top left corner: it cancels the quest. */
-    private void addCancelButton(float height) {
+    private Group addCancelButton(float height) {
         TextureRegion round = resources.getUiImage(UiImage.SMALL_BEIGE_BUTTON);
         TextureRegion cross = resources.getUiImage(UiImage.RED_CLOSE_ICON);
         Group cancel = new Group();
@@ -172,6 +190,7 @@ public class QuestPanel extends Group {
             }
         });
         addActor(cancel);
+        return cancel;
     }
 
     private static TextureRegion whitePixel() {
@@ -202,39 +221,88 @@ public class QuestPanel extends Group {
     @Override
     public void act(float delta) {
         super.act(delta);
+        intro.update(delta);
         QuestRun run = journal.getActive();
-        holding = run == null ? Math.max(0, holding - delta) : holding;
-        setVisible(run != null || holding > 0);
-        if (run == null) { // held: as it was, but what was in the slot is flying away
-            slotItem.setDrawable(null);
-            shape.setVisible(true);
+        setVisible(run != null);
+        if (run == null) {
             return;
         }
         face.setDrawable(new TextureRegionDrawable(resources.getUiImage(run.getOwner().getIcon())));
         Thing thing = run.getWaitingFor();
-        if (thing != null && !thing.getName().equals(shownThing)) {
+        if (thing != null && (!thing.getName().equals(shownThing) || run != shownRun)) {
             shownThing = thing.getName();
             TextureRegionDrawable picture = new TextureRegionDrawable(thing.create(resources).getPicture());
             wanted.setDrawable(picture);
             shape.setDrawable(picture);
         }
+        if (run != shownRun) {
+            shownRun = run;
+            introItem.setDrawable(wanted.getDrawable());
+            intro.play(homeX, homeY, SHAPE);
+        }
         Item inSlot = journal.getSlot();
         slotItem.setDrawable(inSlot == null ? null : new TextureRegionDrawable(inSlot.getPicture()));
-        slotItem.setVisible(arriving == 0);
+        slotItem.setVisible(arriving == 0 && !intro.isOn());
         shape.setVisible(inSlot == null || arriving > 0);
         float left = run.getTimeFraction();
         line.setWidth(lineWidth * left);
-        line.setColor(left <= RED ? ALARM : left <= YELLOW ? AMBER : GREEN);
+        Color colour = left <= RED ? ALARM : left <= YELLOW ? AMBER : GREEN;
+        line.setColor(colour.r, colour.g, colour.b, line.getColor().a); // its alpha fades in after the intro
+    }
+
+    /** Its place over the backpack: it goes there (at once, or at the end of the intro). */
+    void setHome(float x, float y) {
+        homeX = x;
+        homeY = y;
+        if (!intro.isOn()) {
+            setPosition(x, y);
+        }
+    }
+
+    /** Is the quest just started still showing itself in the middle of the screen? */
+    public boolean isShowingIntro() {
+        return intro.isOn();
+    }
+
+    float getRowWidth() {
+        return rowWidth;
+    }
+
+    Image getFace() {
+        return face;
+    }
+
+    Image getArrow() {
+        return arrow;
+    }
+
+    Image getWanted() {
+        return wanted;
+    }
+
+    Image getIntroItem() {
+        return introItem;
+    }
+
+    Image getShape() {
+        return shape;
+    }
+
+    Image getTrack() {
+        return track;
+    }
+
+    Image getLine() {
+        return line;
+    }
+
+    Group getCancel() {
+        return cancel;
     }
 
     /** The quest's slot (where items fly to and from). */
     Image getSlot() {
         return slot;
-    }
-
-    /** It stays shown this long even if the quest ends meanwhile (what was given from its slot is flying). */
-    void holdFor(float seconds) {
-        holding = Math.max(holding, seconds);
     }
 
     /** An item is flying into the slot: it shows its shape until it lands ({@link #arrived}). */
@@ -248,7 +316,8 @@ public class QuestPanel extends Group {
 
     /** How much of the time line is left (0..1), and its colour: for tests. */
     public String describeLine() {
-        return Math.round(line.getWidth() / lineWidth * 100) + "% " + line.getColor();
+        Color colour = new Color(line.getColor().r, line.getColor().g, line.getColor().b, 1);
+        return Math.round(line.getWidth() / lineWidth * 100) + "% " + colour;
     }
 
     /** A picture's shape, flat in its colour (the silhouette shader): what the empty quest slot waits for. */

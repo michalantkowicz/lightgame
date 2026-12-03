@@ -57,7 +57,7 @@ public enum ChickenState implements State<Chicken> {
             } else if (chicken.getHunt().spotCrop()) {
                 chicken.changeState(GOING_FOR_CROP);
             } else if (chicken.isTimeUp()) {
-                chicken.changeState(next(chicken.getType()));
+                chicken.changeState(next(chicken));
             }
         }
 
@@ -68,14 +68,16 @@ public enum ChickenState implements State<Chicken> {
     },
 
     /**
-     * One step onto a free tile next to it. With no free tile, or with the rabbit next to it or coming to it, it
-     * pecks where it stands instead.
+     * One step onto a free tile next to it. With no free tile it pecks where it stands instead; with the rabbit next to
+     * it or coming to it, it stands, idle.
      */
     WALKING {
         @Override
         public void enter(Chicken chicken) {
             chicken.playAnimation(Action.WALK);
-            if (chicken.isPlayerNear() || !chicken.walkAStep()) {
+            if (PlayerNearby.isNear(chicken)) {
+                chicken.changeState(STANDING); // it never walks away from the rabbit, nor pecks next to it: idle
+            } else if (!chicken.walkAStep()) {
                 chicken.changeState(PECKING);
             }
         }
@@ -88,7 +90,7 @@ public enum ChickenState implements State<Chicken> {
         }
     },
 
-    /** It bends down and pecks at the ground, looking for something. */
+    /** It bends down and pecks at the ground, looking for something; not with the rabbit next to it (it stands, idle). */
     PECKING {
         @Override
         public void enter(Chicken chicken) {
@@ -97,7 +99,7 @@ public enum ChickenState implements State<Chicken> {
 
         @Override
         public void update(Chicken chicken) {
-            if (chicken.isAnimationFinished()) {
+            if (PlayerNearby.isNear(chicken) || chicken.isAnimationFinished()) {
                 chicken.changeState(STANDING);
             }
         }
@@ -487,6 +489,15 @@ public enum ChickenState implements State<Chicken> {
             return true;
         }
         return false;
+    }
+
+    /**
+     * What it does after standing: walks, pecks or sits down, as often as its type says (sitting down: weight 1); with
+     * the rabbit next to it, it doesn't peck: it stands on, idle.
+     */
+    private static ChickenState next(Chicken chicken) {
+        ChickenState next = next(chicken.getType());
+        return next == PECKING && PlayerNearby.isNear(chicken) ? STANDING : next;
     }
 
     /** What it does after standing: walks, pecks or sits down, as often as its type says (sitting down: weight 1). */

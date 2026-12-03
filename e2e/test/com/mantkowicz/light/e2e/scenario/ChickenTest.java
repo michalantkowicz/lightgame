@@ -183,6 +183,7 @@ class ChickenTest {
         assertEquals(List.of(1f), game.buttonAlphas("GIVE"), "next to it: the button with the corn");
         game.putIntoBackpack("corn");
         game.clickButton("GIVE");
+        game.finishGiving();
         assertEquals("EATING", game.animalState(Kind.CHICKEN));
         assertEquals("chicken/eat", game.animalAnimation(Kind.CHICKEN));
         game.seconds(2.1f);
@@ -213,6 +214,7 @@ class ChickenTest {
         Kind first = game.buttonOver("GIVE");
         Kind other = first == Kind.CHICKEN ? Kind.CHICKEN_BABY : Kind.CHICKEN;
         game.clickButton("GIVE");
+        game.finishGiving();
         assertEquals("EATING", game.animalState(first), "the one under the button eats");
         assertFalse("EATING".equals(game.animalState(other)));
         for (int frame = 0; frame < 3 * 60 && !(other == game.buttonOver("GIVE")
@@ -222,6 +224,7 @@ class ChickenTest {
         assertEquals(other, game.buttonOver("GIVE"), "then the button with the corn is over the other one");
         assertEquals(List.of(1f), game.buttonAlphas("GIVE"));
         game.clickButton("GIVE");
+        game.finishGiving();
         assertTrue(List.of("EATING", "GETTING_UP").contains(game.animalState(other)), "and it eats too");
         assertFalse(game.crashed());
     }
@@ -254,6 +257,7 @@ class ChickenTest {
         }
         assertEquals(other, game.buttonOver("GIVE"), "the button went to the one it can feed");
         game.clickButton("GIVE");
+        game.finishGiving();
         assertTrue(List.of("EATING", "GETTING_UP").contains(game.animalState(other)), "and eats");
         assertFalse(game.crashed());
     }
@@ -289,7 +293,10 @@ class ChickenTest {
         assertFalse(game.crashed());
     }
 
-    /** With the rabbit right next to them (diagonally too) they peck and sit but never walk away. */
+    /**
+     * With the rabbit right next to them (diagonally too) they never walk away, and don't peck at the ground either:
+     * they stand, idle (or sit).
+     */
     @Test
     void theyDontWalkAwayFromTheRabbitNextToThem() {
         GameDriver game = GameDriver.start(CLOSE.write("chicken-close"));
@@ -301,7 +308,8 @@ class ChickenTest {
             assertEquals(chicken, game.cellOf(Kind.CHICKEN), "the chicken stays");
             assertEquals(chick, game.cellOf(Kind.CHICKEN_BABY), "the chick stays (diagonally next to the rabbit)");
         }
-        assertTrue(states.contains("PECKING"), "it pecks instead: " + states);
+        assertFalse(states.contains("PECKING"), "it doesn't peck next to the rabbit: " + states);
+        assertTrue(states.contains("STANDING"), "it stands, idle: " + states);
         assertFalse(game.crashed());
     }
 
@@ -320,6 +328,7 @@ class ChickenTest {
                 game.click(away); // the rabbit as far from the chick as it can first
             }
             game.seconds(4);
+            bringIntoView(game, game.cellOf(Kind.CHICKEN_BABY), 7, 6);
             game.click(Kind.CHICKEN_BABY);
             game.frames(2);
             Cell waiting = game.cellOf(Kind.CHICKEN_BABY);
@@ -335,6 +344,29 @@ class ChickenTest {
         }
         assertTrue(rounds >= 15, "the rabbit walked to it in most rounds: " + rounds);
         assertFalse(game.crashed());
+    }
+
+    /** Walks the rabbit toward a cell until the camera shows it (it follows the rabbit), at most a few steps. */
+    private static void bringIntoView(GameDriver game, Cell target, int cols, int rows) {
+        for (int step = 0; step < 4 && !game.isVisible(target); step++) {
+            Cell nearest = null;
+            int distance = Integer.MAX_VALUE;
+            for (int col = 0; col < cols; col++) {
+                for (int row = 0; row < rows; row++) {
+                    Cell cell = new Cell(col, row);
+                    int d = Math.abs(col - target.col()) + Math.abs(row - target.row());
+                    if (d < distance && game.isVisible(cell) && game.isAccessible(cell)) {
+                        nearest = cell;
+                        distance = d;
+                    }
+                }
+            }
+            if (nearest == null) {
+                return;
+            }
+            game.click(nearest);
+            game.seconds(3);
+        }
     }
 
     private static Cell farthestVisibleFreeCell(GameDriver game, Cell from) {

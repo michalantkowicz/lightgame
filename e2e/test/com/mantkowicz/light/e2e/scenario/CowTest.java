@@ -35,6 +35,17 @@ class CowTest {
             "~~.~~",
             "~~~~~");
 
+    /** The cow in a meadow, the rabbit in the far corner. */
+    private static final TestMap FAR = TestMap.of(
+            "~~~~~~~~~",
+            "~P......~",
+            "~.......~",
+            "~.......~",
+            "~.....K.~",
+            "~.......~",
+            "~~~~~~~~~")
+            .with('K', "COW", Map.of());
+
     /** The rabbit stands above the cow, which has no free cell to walk to. */
     private static final TestMap ON_TOP = TestMap.of(
             "~~~~~",
@@ -163,7 +174,19 @@ class CowTest {
         game.seconds(1);
         game.clickButton("GIVE");
         game.frames(2);
-        assertTrue(game.describeHud().contains("backpack: [-, -, -]"), game.describeHud());
+        assertEquals("waiting", game.giving(), "first the buttons go...");
+        assertTrue(game.describeHud().contains("backpack: [Carrot, -, -]"), game.describeHud());
+        game.frames(30);
+        assertEquals(List.of(), game.buttonAlphas("STROKE").stream().filter(alpha -> alpha == 1f).toList(),
+                "...the hand too");
+        game.frames(30);
+        assertEquals("carrot held", game.giving(), "...then the rabbit holds it up");
+        assertTrue(game.describeHud().contains("backpack: [Carrot, -, -]"), "still in its slot: " + game.describeHud());
+        assertEquals("STANDING", game.cowState(), "the cow waits for it");
+        game.seconds(1.1f);
+        assertEquals("carrot hopping", game.giving(), "...and it hops over to the cow");
+        game.finishGiving();
+        assertTrue(game.describeHud().contains("backpack: [-, -, -]"), "landed: out of its slot " + game.describeHud());
         assertTrue(game.backpackSlotShaking(0), "the slot it came from shakes");
         assertEquals("EATING", game.cowState());
         assertEquals("cow_brown/eat", game.cowAnimation());
@@ -188,7 +211,9 @@ class CowTest {
         game.putCarrotIntoBackpack();
         game.frames(30);
         game.clickButton("GIVE");
-        game.frames(2);
+        game.seconds(1.5f);
+        assertEquals("RESTING", game.cowState(), "it waits for it, lying");
+        game.finishGiving();
         assertEquals("GETTING_UP", game.cowState(), "it gets up first");
         waitFor(game, "EATING", 2);
         assertTrue(game.describeHud().contains("backpack: [-, -, -]"), game.describeHud());
@@ -216,12 +241,63 @@ class CowTest {
 
         waitForFeedable(game);
         game.tapBackpackSlot(1);
-        game.frames(2);
+        game.finishGiving();
         assertTrue(game.describeHud().contains("backpack: [-, -, -]"), game.describeHud());
         assertTrue(game.backpackSlotShaking(1), "the slot it came from shakes");
         assertTrue(List.of("EATING", "GETTING_UP").contains(game.cowState()), "the cow got it: " + game.cowState());
         assertEquals(1, game.itemsOnGround().size(), "nothing more on the ground");
         assertFalse(game.crashed());
+    }
+
+    /** Away from the rabbit it grazes now and then; with the rabbit next to it, never: it stands, idle. */
+    @Test
+    void itGrazesOnlyWithTheRabbitAway() {
+        GameDriver game = GameDriver.start(FAR.write("cow-far"));
+        Set<String> seen = new HashSet<>();
+        for (int frame = 0; frame < 5 * 60 * 60 && !seen.contains("CHEWING"); frame++) {
+            game.frames(1);
+            seen.add(game.cowState());
+        }
+        assertTrue(seen.contains("GRAZING") && seen.contains("CHEWING"), "away from the rabbit it grazes: " + seen);
+
+        bringIntoView(game, game.cellOf(GameDriver.Kind.COW), 9, 7);
+        game.click(GameDriver.Kind.COW); // the rabbit walks next to it
+        game.seconds(1);
+        for (int frame = 0; frame < 3 * 60 * 60; frame++) {
+            game.frames(1);
+            if (game.playerAnimation().startsWith("rabbit/walk")) {
+                continue; // still on its way
+            }
+            assertFalse(List.of("GRAZING", "CHEWING").contains(game.cowState()), "next to the rabbit it never grazes");
+            if (!game.usedFromNeighbours(game.cellOf(GameDriver.Kind.COW)).contains(game.playerCell())) {
+                bringIntoView(game, game.cellOf(GameDriver.Kind.COW), 9, 7);
+                game.click(GameDriver.Kind.COW); // it walked a step: after it
+            }
+        }
+        assertFalse(game.crashed());
+    }
+
+    /** Walks the rabbit toward a cell until the camera shows it (it follows the rabbit), at most a few steps. */
+    private static void bringIntoView(GameDriver game, Cell target, int cols, int rows) {
+        for (int step = 0; step < 4 && !game.isVisible(target); step++) {
+            Cell nearest = null;
+            int distance = Integer.MAX_VALUE;
+            for (int col = 0; col < cols; col++) {
+                for (int row = 0; row < rows; row++) {
+                    Cell cell = new Cell(col, row);
+                    int d = Math.abs(col - target.col()) + Math.abs(row - target.row());
+                    if (d < distance && game.isVisible(cell) && game.isAccessible(cell)) {
+                        nearest = cell;
+                        distance = d;
+                    }
+                }
+            }
+            if (nearest == null) {
+                return;
+            }
+            game.click(nearest);
+            game.seconds(3);
+        }
     }
 
     /** Its favourite comes from Tiled's favouriteDish (one crop); without it, or empty, a carrot. */
@@ -270,8 +346,8 @@ class CowTest {
     void everyStateShowsItsAnimation() {
         GameDriver game = GameDriver.start(PEN.write("cow-pen"));
         Set<String> seen = new HashSet<>();
-        for (int frame = 0; frame < 15 * 60 * 60
-                && !union(seen, "BEING_STROKED", "STROKED").equals(ANIMATIONS.keySet()); frame++) {
+        for (int frame = 0; frame < 15 * 60 * 60 && !union(seen, "BEING_STROKED", "STROKED", "GRAZING", "CHEWING")
+                .equals(ANIMATIONS.keySet()); frame++) {
             String state = game.cowState();
             seen.add(state);
             if (!"WALKING".equals(state)) { // in the pen it can't walk: it turns back to standing at once
@@ -287,7 +363,8 @@ class CowTest {
             }
             game.frames(1);
         }
-        assertEquals(ANIMATIONS.keySet(), union(seen, "BEING_STROKED", "STROKED"), "everything but being stroked");
+        assertEquals(ANIMATIONS.keySet(), union(seen, "BEING_STROKED", "STROKED", "GRAZING", "CHEWING"),
+                "everything but being stroked and grazing (the rabbit is next to it: see itGrazesOnlyWithTheRabbitAway)");
         assertEquals(PEN.cell('M'), game.cellOf(GameDriver.Kind.COW), "it never left the pen");
         assertFalse(game.crashed());
     }

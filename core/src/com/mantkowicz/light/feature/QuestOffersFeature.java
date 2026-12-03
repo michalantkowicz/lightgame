@@ -24,7 +24,9 @@ public class QuestOffersFeature implements Feature {
     public void run(float delta) {
         for (Actor actor : gameStage.getActors()) {
             if (actor instanceof FarmAnimal animal) {
-                animal.getQuests().update(delta, quests);
+                if (!animal.isQuiet()) { // resting after a quest: no new one yet
+                    animal.getQuests().update(delta, quests);
+                }
             }
         }
     }

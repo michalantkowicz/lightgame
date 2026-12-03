@@ -13,7 +13,7 @@ import com.mantkowicz.light.resources.Action;
  * STANDING ──(given its favourite, or what its quest waits for)──▶ EATING ──▶ HAPPY ──▶ STANDING
  * RESTING, SLEEPING ──(given something)──▶ GETTING_UP ──▶ EATING ──▶ HAPPY ──▶ STANDING
  * STANDING ──(after a while)──▶ WALKING ──(arrived)──▶ STANDING
- * STANDING ──(now and then)──▶ GRAZING ──▶ CHEWING ──(3 bites)──▶ STANDING
+ * STANDING ──(now and then)──▶ GRAZING ──▶ CHEWING ──(3 bites, or the rabbit next to it)──▶ STANDING
  * STANDING ──(after a while)──▶ LYING_DOWN ──▶ RESTING ──(after a while)──▶ SLEEPING or GETTING_UP
  *                                              RESTING, SLEEPING ──(after a while)──▶ GETTING_UP ──▶ STANDING
  * STANDING, RESTING, SLEEPING ──(stroked)──▶ BEING_STROKED ──▶ STROKED ──▶ STANDING
@@ -49,11 +49,7 @@ public enum CowState implements State<Cow> {
             } else if (trip.isAway() && trip.knowsTheWay()) {
                 cow.changeState(LEAVING_THE_BARN);
             } else if (cow.isTimeUp()) {
-                CowState next = oneOf(WALKING, LYING_DOWN, GRAZING);
-                if (next == GRAZING) {
-                    cow.startGrazing();
-                }
-                cow.changeState(next);
+                cow.changeState(afterStanding(cow));
             }
         }
 
@@ -259,7 +255,9 @@ public enum CowState implements State<Cow> {
 
         @Override
         public void update(Cow cow) {
-            if (cow.isAnimationFinished()) {
+            if (PlayerNearby.isNear(cow)) {
+                cow.changeState(STANDING); // the rabbit came: it stops grazing, idle
+            } else if (cow.isAnimationFinished()) {
                 cow.changeState(CHEWING);
             }
         }
@@ -275,10 +273,10 @@ public enum CowState implements State<Cow> {
 
         @Override
         public void update(Cow cow) {
-            if (cow.isTimeUp() && cow.hasBitesLeft()) {
-                cow.changeState(GRAZING);
+            if (PlayerNearby.isNear(cow) || cow.isTimeUp() && !cow.hasBitesLeft()) {
+                cow.changeState(STANDING); // the bites taken, or the rabbit came: it stops, idle
             } else if (cow.isTimeUp()) {
-                cow.changeState(STANDING);
+                cow.changeState(GRAZING);
             }
         }
     },
@@ -372,5 +370,20 @@ public enum CowState implements State<Cow> {
     /** One of these, picked at random; name a state twice to make it twice as likely. */
     private static CowState oneOf(CowState... states) {
         return states[MathUtils.random(states.length - 1)];
+    }
+
+    /**
+     * What it does after standing a while: walks a step, lies down or grazes, as often each; with the rabbit next to it
+     * it doesn't graze: it stands on, idle.
+     */
+    private static CowState afterStanding(Cow cow) {
+        CowState next = oneOf(WALKING, LYING_DOWN, GRAZING);
+        if (next == GRAZING && PlayerNearby.isNear(cow)) {
+            return STANDING;
+        }
+        if (next == GRAZING) {
+            cow.startGrazing();
+        }
+        return next;
     }
 }

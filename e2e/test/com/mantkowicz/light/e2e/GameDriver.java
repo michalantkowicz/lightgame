@@ -61,6 +61,7 @@ import com.mantkowicz.light.event.GameEventService;
 import com.mantkowicz.light.feature.CreatureFeature;
 import com.mantkowicz.light.feature.Feature;
 import com.mantkowicz.light.feature.FishingFeature;
+import com.mantkowicz.light.feature.Giving;
 import com.mantkowicz.light.feature.GrassFeature;
 import com.mantkowicz.light.game.Main;
 import com.mantkowicz.light.light.DayClock;
@@ -1219,6 +1220,18 @@ public final class GameDriver {
                 + questPanel().describeLine();
     }
 
+    /** Lets the game run until a quest just started has shown itself and sits over the backpack (at most 6 s). */
+    public void waitForQuestIntro() {
+        for (int frame = 0; frame < 6 * 60 && questPanel().isShowingIntro(); frame++) {
+            frames(1);
+        }
+    }
+
+    /** Is a quest just started showing itself in the middle of the screen? */
+    public boolean questIntroShown() {
+        return questPanel().isShowingIntro();
+    }
+
     /** Is the quest row over the backpack shown? */
     public boolean questPanelShown() {
         return questPanel().isVisible();
@@ -1295,6 +1308,24 @@ public final class GameDriver {
     /** Strokes the animal as the round button would (the player needn't be next to it). */
     public void strokeAnimal(Kind kind) {
         ((FarmAnimal) actor(kind)).stroke();
+    }
+
+    /**
+     * What is being given to a creature on the player's map and where it is: "none", "waiting" (the buttons fade, it is
+     * still in its slot), "carrot held" (over the rabbit's head), "carrot hopping" (on its way to the creature).
+     */
+    public String giving() {
+        Object screen = ((Game) game.game()).getScreen();
+        Object area = field(screen, screen.getClass(), "active");
+        Giving giving = field(area, area.getClass(), "giving");
+        return giving == null ? "none" : giving.describe();
+    }
+
+    /** Lets the game run until what is being given has landed on the creature (at most 5 s). */
+    public void finishGiving() {
+        for (int frame = 0; frame < 5 * 60 && !"none".equals(giving()); frame++) {
+            frames(1);
+        }
     }
 
     /** The items flying out of the HUD's slots right now (to an animal, into the quest's slot), e.g. ["carrot"]. */
