@@ -11,11 +11,13 @@ import static java.lang.Math.min;
 
 public class Board extends Actor {
     private final List<Tile> tiles;
+    private final BoardClickListener steering;
 
     public Board(BoardService boardService, GameEventService gameEventService, List<Tile> tiles) {
         this.tiles = tiles;
         setupPositionAndSize(tiles);
-        addListener(new BoardClickListener(boardService, gameEventService, this));
+        steering = new BoardClickListener(boardService, gameEventService, this);
+        addListener(steering);
     }
 
     private void setupPositionAndSize(List<Tile> tiles) {
@@ -35,6 +37,13 @@ public class Board extends Actor {
             setPosition(minX, minY);
             setSize(maxX - minX + tiles.get(0).getWidth(), maxY - minY + tiles.get(0).getHeight());
         }
+    }
+
+    /** Before the player acts (the board is the first on its stage), so it follows the held finger in the same frame. */
+    @Override
+    public void act(float delta) {
+        super.act(delta);
+        steering.follow();
     }
 
     @Override

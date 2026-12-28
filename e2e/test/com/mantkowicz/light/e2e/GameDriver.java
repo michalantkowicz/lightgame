@@ -253,6 +253,13 @@ public final class GameDriver {
         inputProcessor().touchDown((int) pointer.x, (int) pointer.y, 0, 0);
     }
 
+    /** Presses on the centre of a cell and keeps holding; follow with {@link #dragTo} and {@link #release}. */
+    public void press(Cell cell) {
+        movePointer(gameScreenPosition(cellCenter(cell)));
+        inputProcessor().touchDown((int) pointer.x, (int) pointer.y, 0, 0);
+        frames(1);
+    }
+
     /** While holding, drags the pointer onto a radial menu button. */
     public void dragToMenuButton(int index) {
         dragTo(menuScreenPosition(menuButtons().get(index)));

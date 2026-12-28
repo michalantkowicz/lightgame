@@ -17,16 +17,19 @@ public class BoardService {
     private static final float LINE_SAMPLE_STEP = 4f;
 
     private final List<Tile> tiles;
+    private final TileGrid tileGrid;
     private final GameActorsByTile gameActorsByTile;
     private final GameEventService gameEventService;
     private BoardGraph boardGraph;
     private IndexedAStarPathFinder<Tile> pathFinder;
     private OccupantListener occupantListener;
+    private int changes;
 
     public BoardService(GameEventService gameEventService, List<Tile> tiles) {
         this.gameEventService = gameEventService;
         this.tiles = tiles;
 
+        this.tileGrid = new TileGrid(tiles);
         this.gameActorsByTile = new GameActorsByTile(tiles);
         this.boardGraph = new BoardGraph(tiles);
         this.pathFinder = new IndexedAStarPathFinder<>(boardGraph);
@@ -41,12 +44,7 @@ public class BoardService {
      * The tile under a stage point, or {@code null} where the map has no tile.
      */
     public Tile getTileAt(Vector2 point) {
-        for (Tile tile : tiles) {
-            if (tile.doesContainPoint(point)) {
-                return tile;
-            }
-        }
-        return null;
+        return tileGrid.at(point);
     }
 
     /**
@@ -84,6 +82,12 @@ public class BoardService {
         // the whole graph again: simple, and cheap for small maps (see BoardGraph for the numbers and the alternative)
         boardGraph = new BoardGraph(tiles);
         pathFinder = new IndexedAStarPathFinder<>(boardGraph);
+        changes++;
+    }
+
+    /** How many times a tile got blocked or freed: another number than before means a path found then may be outdated. */
+    public int getChanges() {
+        return changes;
     }
 
     /** Who is told when something steps onto a tile (the game screen sets it before anything is on the board). */

@@ -1553,3 +1553,20 @@ Stardew Valley's; the owner picked "bite, then catch the leap").
   in turn, beginning after the one it offered last (`CreatureQuests`, `QuestTest.theSecondQuestComesAfterTheFirst`).
   They found the panel's time line thin: owner, it can be thicker (8 px, was 2 pack pixels of the clock's). A cancelled quest gets no
   pause of its own (owner): it comes again as soon as its `shouldStart` allows it (level 1's wait 20/40 s).
+
+## 2026‑12‑27, following the finger (branch `follow-finger`)
+
+- **The rabbit goes where the finger (or mouse) is while it is held** (owner), from the press on, not after letting go:
+  dragged, the target changes with it; held still, it goes on as the camera moves the map under the finger. Let go, it
+  walks on to the last tile, so a tap works as before. Over water or a wall it goes on to the last good tile; "no path"
+  is still said only when the finger is let go there. The last finger put down steers. Going through a door ends it:
+  on the other map it waits for a new press. A press that starts on an animal or on the rabbit itself still does what
+  it did (a tap), it doesn't steer.
+- **Paths aren't cached, nor looked for every frame**: `BoardClickListener.follow` looks under the finger each frame
+  and asks for a new path only when another tile is there or a tile got blocked or freed (`BoardService.getChanges`,
+  an animal's step).
+- **Finding a path was slow, but not because of A\***: on level 1 (384 tiles, desktop JVM) A* takes about 0.007 ms, while
+  straightening the path took 5 ms on average and up to 35 ms, as `isWalkableLine` asked every tile about every point.
+  `TileGrid` finds the tile by its column and row: 0.12 ms on average, usually under 0.8 ms at most.
+- Goldens `walk`, `reroute` and `camera-tracking` re-recorded: a walk starts one frame sooner (on the press).
+- Tests: `FollowFingerTest`.
