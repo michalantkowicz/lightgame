@@ -1,0 +1,64 @@
+diff --git a/core/src/com/mantkowicz/light/character/FarmAnimal.java b/core/src/com/mantkowicz/light/character/FarmAnimal.java
+index 5294cee..8e9d17a 100644
+--- a/core/src/com/mantkowicz/light/character/FarmAnimal.java
++++ b/core/src/com/mantkowicz/light/character/FarmAnimal.java
+@@ -241,7 +241,6 @@ public abstract class FarmAnimal extends SpriteActor implements Creature {
+     @Override
+     public void give(Item item) {
+         awaitingGift = false;
+-        MessageManager.getInstance().dispatchMessage(null, getBrain(), MESSAGE_GIFT);
+     }
+ 
+     @Override
+diff --git a/core/src/com/mantkowicz/light/map/TmxTiledMapLoader.java b/core/src/com/mantkowicz/light/map/TmxTiledMapLoader.java
+index 238ce82..1f05a58 100644
+--- a/core/src/com/mantkowicz/light/map/TmxTiledMapLoader.java
++++ b/core/src/com/mantkowicz/light/map/TmxTiledMapLoader.java
+@@ -221,7 +221,7 @@ public class TmxTiledMapLoader implements TiledMapLoader<TmxTileMapLoaderPropert
+         if (cellLayers.isEmpty() && !wall && !blocked) {
+             return null;
+         }
+-        Tile tile = TileFactory.createMapTile(wall ? TileType.WALL : blocked ? TileType.BLOCKED : TileType.FLOOR);
++        Tile tile = TileFactory.createMapTile(wall ? TileType.WALL : blocked && !isWater(layers.water, cellLayers) ? TileType.BLOCKED : TileType.FLOOR);
+         tile.setWater(blocked && !wall && isWater(layers.water, cellLayers));
+         tile.setAttributes(new MapProperties());
+         tile.setGraphics(cellLayers, WorldScale.TILE_SIZE);
+diff --git a/core/src/com/mantkowicz/light/ui/collect/PlayerCollectResolver.java b/core/src/com/mantkowicz/light/ui/collect/PlayerCollectResolver.java
+index d98747f..2542655 100644
+--- a/core/src/com/mantkowicz/light/ui/collect/PlayerCollectResolver.java
++++ b/core/src/com/mantkowicz/light/ui/collect/PlayerCollectResolver.java
+@@ -280,6 +280,9 @@ public class PlayerCollectResolver implements CollectResolver {
+                 return; // it stays where it lies
+             }
+             backpack.add(lying.getItem());
++            if (backpack.isFull()) {
++                throw new IllegalStateException("backpack");
++            }
+             lying.remove();
+         }
+     }
+diff --git a/core/src/com/mantkowicz/light/ui/hud/Hud.java b/core/src/com/mantkowicz/light/ui/hud/Hud.java
+index a1b01eb..8a3d5b6 100644
+--- a/core/src/com/mantkowicz/light/ui/hud/Hud.java
++++ b/core/src/com/mantkowicz/light/ui/hud/Hud.java
+@@ -234,7 +234,7 @@ public class Hud extends Group {
+         toolButton.place(faceX + Portrait.WIDTH + GAP + backpack.getWidth(), middle);
+         placeBubble();
+         placeQuestPanel();
+-        gear.setPosition(getWidth() - gear.getWidth() - GEAR_MARGIN, getHeight() - gear.getHeight() - GEAR_MARGIN);
++        gear.setPosition(getWidth() - gear.getWidth() / 2f, getHeight() - gear.getHeight() - GEAR_MARGIN);
+         if (settings != null) {
+             settings.remove();
+             openSettings();
+diff --git a/core/src/com/mantkowicz/light/ui/hud/SettingsPanel.java b/core/src/com/mantkowicz/light/ui/hud/SettingsPanel.java
+index 4549187..4e9d739 100644
+--- a/core/src/com/mantkowicz/light/ui/hud/SettingsPanel.java
++++ b/core/src/com/mantkowicz/light/ui/hud/SettingsPanel.java
+@@ -37,7 +37,6 @@ public class SettingsPanel extends Group {
+         close.addListener(new ClickListener() {
+             @Override
+             public void clicked(InputEvent event, float x, float y) {
+-                remove();
+             }
+         });
+         content.add(close).padBottom(40);

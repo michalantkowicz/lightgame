@@ -32,6 +32,7 @@ request can be merged only when it passes. Android needs an Android SDK and isn'
 - [CLAUDE.md](CLAUDE.md): short notes for AI agents (and anyone new): how to work here, the architecture in brief.
 - [e2e/README.md](e2e/README.md): the headless regression tests; [tools/assets/README.md](tools/assets/README.md): the
   asset tool.
+- [tools/playtest/README.md](tools/playtest/README.md): a model plays the HTML5 version and reports bugs (a trial).
 
 ## Assets
 

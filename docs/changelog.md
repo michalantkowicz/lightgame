@@ -1577,6 +1577,16 @@ Stardew Valley's; the owner picked "bite, then catch the leap").
   for a chest or an animal, tapped too) or is sent elsewhere, or the animal goes through a door; it moves
   with the animal. Tests: `ChosenTileTest`.
 
+## 2026‑12‑28, playtest trial (branch `claude/practical-feynman-prdm75`)
+
+- `tools/playtest`: a model (Claude Haiku, in Claude Code) plays the HTML5 build in headless Chromium as a child would, by
+  pictures and taps only, and writes a report: bugs, what was fun, a picture after every action. The game's clock stands
+  still while it thinks and its dice are seeded, both from outside: the game itself isn't changed.
+- A trial to see whether it finds bugs before anything is built on it: `trial/build.sh` builds the game clean and with
+  five planted bugs twice (patches put into temporary worktrees); `trial/ANSWERS.md` lists them. It found 4 of 10
+  (`trial/RESULTS.md`): it notices what its taps do, not what looks wrong on a still picture.
+- No CI, no deploys, no issues made by it yet.
+
 ## 2026‑12‑29, talks in quests (branch `quest-dialogs`)
 
 - **An animal and the rabbit talk** when a quest starts and when its thing was given and eaten (owner's choice of eight
