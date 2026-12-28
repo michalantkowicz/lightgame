@@ -22,6 +22,7 @@ import com.mantkowicz.light.debug.FeatureFlag;
 import com.mantkowicz.light.event.GameEventService;
 import com.mantkowicz.light.feature.BedtimeFeature;
 import com.mantkowicz.light.feature.CameraTrackingFeature;
+import com.mantkowicz.light.feature.ChosenTileFeature;
 import com.mantkowicz.light.feature.CollectFeature;
 import com.mantkowicz.light.feature.CreatureFeature;
 import com.mantkowicz.light.feature.DayNightFeature;
@@ -188,6 +189,7 @@ final class Area {
         if (player != null) {
             camera = new CameraTrackingFeature(context, player);
             features.add(camera);
+            features.add(new ChosenTileFeature(context, player)); // before the grass: drawn over it
             collecting = new CollectFeature(context, player, quests);
             features.add(collecting);
             Hud hud = hudProvider.hud(context, player);

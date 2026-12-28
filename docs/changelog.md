@@ -1570,3 +1570,9 @@ Stardew Valley's; the owner picked "bite, then catch the leap").
   `TileGrid` finds the tile by its column and row: 0.12 ms on average, usually under 0.8 ms at most.
 - Goldens `walk`, `reroute` and `camera-tracking` re-recorded: a walk starts one frame sooner (on the press).
 - Tests: `FollowFingerTest`.
+- **The chosen tile is marked** (owner, 2026‑12‑28): the pack's white selector (`selectorst_b*`, a bracket in each corner,
+  drawn at 4 px a pixel: at the world's 8 the four would cover the tile; 12 px inside its edges), a little see-through and slowly blinking, around the
+  tile the finger was let go on (`TileChosenEvent`, `ChosenTileFeature`, `actor.TileSelector`), over the ground and
+  below everyone; in front of what stands on the tile, and as wide as an animal's picture (the cow hid it). Only from 2 tiles away on (owner; 4 was too many), so it doesn't flash; it fades out when the rabbit is there (next to it
+  for a chest or an animal, tapped too) or is sent elsewhere, or the animal goes through a door; it moves
+  with the animal. Tests: `ChosenTileTest`.

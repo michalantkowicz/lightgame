@@ -3,6 +3,7 @@ package com.mantkowicz.light.actor;
 import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.mantkowicz.light.board.TileChosenEvent;
 import com.mantkowicz.light.board.TileTouchedEvent;
 import com.mantkowicz.light.event.GameEventService;
 
@@ -41,6 +42,7 @@ public class WalkNextToOnTapListener extends InputListener {
         actor.removeAction(holding);
         if (!held && actor.getTile() != null) {
             gameEventService.post(new TileTouchedEvent(actor.getTile()));
+            gameEventService.post(new TileChosenEvent(actor.getTile())); // marked, as a tapped tile
         }
     }
 }

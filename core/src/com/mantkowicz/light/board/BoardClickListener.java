@@ -59,8 +59,10 @@ public class BoardClickListener extends ClickListener {
             moveTo(event);
             follow();
             Tile tile = tileUnderFinger();
-            if (tile != null && !canBeWalkedTo(tile)) {
-                gameEventService.post(new NoPathEvent(tile)); // NoPathFeature says so
+            if (tile != null) {
+                gameEventService.post(canBeWalkedTo(tile)
+                        ? new TileChosenEvent(tile) // ChosenTileFeature marks it
+                        : new NoPathEvent(tile)); // NoPathFeature says so
             }
         }
         steeringPointer = NO_POINTER;
