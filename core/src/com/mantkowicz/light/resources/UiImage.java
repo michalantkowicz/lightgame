@@ -25,6 +25,11 @@ public enum UiImage {
     /** The dots of the ring that fills while the gear is held: lit and not yet lit. */
     RING_DOT("selector_dot_1"),
     RING_DOT_EMPTY("selector_dot_6"),
+    /** Around the tile the player goes to: the white selector's four corners. */
+    SELECTOR_TOP_LEFT("selectorst_b1"),
+    SELECTOR_TOP_RIGHT("selectorst_b2"),
+    SELECTOR_BOTTOM_LEFT("selectorst_b3"),
+    SELECTOR_BOTTOM_RIGHT("selectorst_b4"),
     /** The circle at the gear's top right that fills while the gear is held (its frames follow the hold). */
     HOLD_CIRCLE("stamina_black"),
     /** The stars that pop out of a chest when it opens. */

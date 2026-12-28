@@ -40,6 +40,7 @@ import com.mantkowicz.light.actor.Item;
 import com.mantkowicz.light.actor.ItemOnGround;
 import com.mantkowicz.light.actor.PictureBubble;
 import com.mantkowicz.light.actor.ProduceType;
+import com.mantkowicz.light.actor.TileSelector;
 import com.mantkowicz.light.board.Board;
 import com.mantkowicz.light.board.BoardService;
 import com.mantkowicz.light.board.Tile;
@@ -251,6 +252,13 @@ public final class GameDriver {
     public void press(Kind kind) {
         movePointer(gameScreenPosition(actor(kind).getCenter()));
         inputProcessor().touchDown((int) pointer.x, (int) pointer.y, 0, 0);
+    }
+
+    /** Presses on the centre of a cell and keeps holding; follow with {@link #dragTo} and {@link #release}. */
+    public void press(Cell cell) {
+        movePointer(gameScreenPosition(cellCenter(cell)));
+        inputProcessor().touchDown((int) pointer.x, (int) pointer.y, 0, 0);
+        frames(1);
     }
 
     /** While holding, drags the pointer onto a radial menu button. */
@@ -1804,6 +1812,26 @@ public final class GameDriver {
             cells.add(cellOf(tile));
         }
         return cells;
+    }
+
+    /** The cell with the selector around it (where the player was sent), or null. */
+    public Cell markedCell() {
+        for (Actor actor : gameStage().getActors()) {
+            if (actor instanceof TileSelector selector) {
+                return selector.getTile() == null ? null : cellOf(selector.getTile());
+            }
+        }
+        return null;
+    }
+
+    /** The left edge and the bottom of the selector ({@link #markedCell}) on the map. */
+    public float[] markerXY() {
+        for (Actor actor : gameStage().getActors()) {
+            if (actor instanceof TileSelector) {
+                return new float[]{actor.getX(), actor.getY()};
+            }
+        }
+        throw new IllegalStateException("No selector on the map");
     }
 
     public List<Cell> neighbours(Cell cell) {

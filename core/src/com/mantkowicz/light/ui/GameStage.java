@@ -1,7 +1,9 @@
 package com.mantkowicz.light.ui;
 
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import com.mantkowicz.light.board.Board;
 import com.mantkowicz.light.resources.ResourcesService;
 import com.mantkowicz.light.stage.StageType;
 
@@ -41,5 +43,15 @@ public class GameStage extends AbstractStage {
     @Override
     public StageType getStageType() {
         return GAME_STAGE;
+    }
+
+    /** The player stops following a finger held on the map, until it is put down again. */
+    public void stopSteering() {
+        for (Actor actor : getActors()) {
+            if (actor instanceof Board) {
+                cancelTouchFocus(actor);
+                return;
+            }
+        }
     }
 }

@@ -67,6 +67,8 @@ Scenario ids (S1…) date from the first refactoring; older changelog entries us
 |----|-----------|------------|--------|
 | S1, S16 | Start; stop without errors | `StartAndStopTest` | `start`, `stop` |
 | S2–S5 | Walk; re-route mid-walk; tapping the walking rabbit stops it; "no path" text; click without a tile | `WalkingTest` | `walk`, `reroute`, `no-path`, `no-tile` |
+| — | Following the finger: the rabbit walks from the press on, follows the held finger when it is dragged or the map moves under it, goes to the last cell when it is let go or over water; a door ends it | `FollowFingerTest` | — |
+| — | The chosen cell: a selector around the cell the finger was let go on, when it is at least two away and there is a way, until the rabbit is there (next to it for a chest or an animal) or sent elsewhere | `ChosenTileTest` | — |
 | S6, S7 | Camera centres on the clicked player; camera follows the player | `CameraTest` | `look-at-player`, `camera-tracking` |
 | S8–S11 | Radial menu: dog description, cancel, short tap, player description | `MenuTest` | `menu-*` |
 | S13 | torch flicker | `ShaderAndLightTest` | `torch-flicker` |

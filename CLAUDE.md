@@ -84,6 +84,9 @@ design, change the rule on purpose in its own PR.
   face, arrow, wanted thing and time line, a round X on its corner; the golden quest slot over the third slot). The next wanted thing picked up goes into the slot (`PlayerCollectResolver`), one carried in
   the backpack too (it flies over, `ui.hud.ItemFlights`). Giving a creature anything goes step by step
   (`feature.Giving`: buttons go, held up over the player, hops over); a quest done, the animal rests 10 s.
+- **Walking**: the player follows the held finger (`BoardClickListener`, asked every frame by `Board.act`); a new path
+  only when another tile is under it or a tile got blocked or freed (`BoardService.getChanges`). Paths aren't cached.
+  Let go at least 2 tiles away, the tile gets a selector until the player is there (`ChosenTileFeature`).
 - Events go through `GameEventService`; an event class lives next to what it is about (one that carries nothing of the
   game, e.g. `BackpackItemEjectedEvent`, may stay in `event`).
 - The board tracks `TileOccupant`s and `TileContent`s and knows nothing of actors or the map.

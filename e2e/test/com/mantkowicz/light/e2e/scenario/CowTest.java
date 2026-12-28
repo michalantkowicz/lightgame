@@ -399,6 +399,16 @@ class CowTest {
     /** The rabbit walks to the cell the cow takes meanwhile: it turns back at the cell's edge and stays in front of it. */
     @Test
     void thePlayerStepsBackFromACellTheCowTook() {
+        walkToTheCellTheCowTakes(false);
+    }
+
+    /** The same with the finger held on that cell all the time: a new path each time the cow blocks or frees a cell. */
+    @Test
+    void thePlayerFollowingAHeldFingerStaysInFrontOfTheCow() {
+        walkToTheCellTheCowTakes(true);
+    }
+
+    private static void walkToTheCellTheCowTakes(boolean held) {
         GameDriver probe = GameDriver.start(CORRIDOR.write("cow-corridor"));
         int framesUntilTheCowWalks = 0;
         while (!"WALKING".equals(probe.cowState())) {
@@ -410,7 +420,12 @@ class CowTest {
         GameDriver game = GameDriver.start(CORRIDOR.write("cow-corridor"));
         Cell taken = CORRIDOR.cell('a');
         game.frames(framesUntilTheCowWalks - 40); // the rabbit needs 72 frames for its 3 cells
-        game.click(taken);
+        if (held) {
+            game.press(taken);
+            game.frames(1); // as long as a click
+        } else {
+            game.click(taken);
+        }
         game.frames(40);
         assertEquals("WALKING", game.cowState(), "the cow sets off while the rabbit is on its way");
         assertEquals(taken, game.cellOf(GameDriver.Kind.COW));

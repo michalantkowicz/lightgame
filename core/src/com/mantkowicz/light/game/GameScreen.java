@@ -199,6 +199,7 @@ public class GameScreen extends ScreenAdapter {
             return false;
         }
         multiplexer.clear(); // no taps until the player is through
+        active.getGameStage().stopSteering(); // a finger still held wouldn't be seen let go
         curtain.fall(uiStage, CURTAIN_SECONDS, () -> arrivingThrough = door, () -> listenTo(active));
         return true;
     }
