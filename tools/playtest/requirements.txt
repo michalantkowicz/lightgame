@@ -1,0 +1,4 @@
+mcp>=2.4,<3
+playwright>=1.63,<2
+pillow>=11,<13
+imageio-ffmpeg>=0.6,<1

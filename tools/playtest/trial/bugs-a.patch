@@ -1,0 +1,67 @@
+diff --git a/core/src/com/mantkowicz/light/character/CropGrowth.java b/core/src/com/mantkowicz/light/character/CropGrowth.java
+index f1d354a..b66ffc6 100644
+--- a/core/src/com/mantkowicz/light/character/CropGrowth.java
++++ b/core/src/com/mantkowicz/light/character/CropGrowth.java
+@@ -63,6 +63,6 @@ class CropGrowth implements Growth {
+ 
+     @Override
+     public void ripe(Inventory inside) {
+-        inside.add(new Crop(crop, resources));
++        inside.add(new Crop(crop == CropType.CORN ? CropType.PUMPKIN : crop, resources));
+     }
+ }
+diff --git a/core/src/com/mantkowicz/light/character/Field.java b/core/src/com/mantkowicz/light/character/Field.java
+index 4705215..2b58cec 100644
+--- a/core/src/com/mantkowicz/light/character/Field.java
++++ b/core/src/com/mantkowicz/light/character/Field.java
+@@ -188,7 +188,6 @@ public class Field extends SpriteActor implements Collectible, Waterable, Weedab
+         if (phase == 0) { // nobody chose what grows: maybe a weed
+             growth = MathUtils.random() < weedChance ? weedGrowth : cropGrowth;
+         }
+-        grow();
+     }
+ 
+     /** Watered, a phase every {@link #SECONDS_PER_PHASE} seconds until it is ripe. */
+diff --git a/core/src/com/mantkowicz/light/ui/collect/PlayerCollectResolver.java b/core/src/com/mantkowicz/light/ui/collect/PlayerCollectResolver.java
+index d98747f..88ff009 100644
+--- a/core/src/com/mantkowicz/light/ui/collect/PlayerCollectResolver.java
++++ b/core/src/com/mantkowicz/light/ui/collect/PlayerCollectResolver.java
+@@ -120,7 +120,6 @@ public class PlayerCollectResolver implements CollectResolver {
+         if (!thrower.throwOut(item, player.getTile(), player.getCenter())) {
+             return false;
+         }
+-        backpack.take(slot);
+         return true;
+     }
+ 
+diff --git a/core/src/com/mantkowicz/light/ui/hud/Hud.java b/core/src/com/mantkowicz/light/ui/hud/Hud.java
+index a1b01eb..af9c0de 100644
+--- a/core/src/com/mantkowicz/light/ui/hud/Hud.java
++++ b/core/src/com/mantkowicz/light/ui/hud/Hud.java
+@@ -287,7 +287,7 @@ public class Hud extends Group {
+     /** The bubble's pointer just over the middle of the face's top. */
+     private void placeBubble() {
+         if (bubble != null) {
+-            bubble.setPosition(Math.round(face.getX() + row.getX() + (Portrait.WIDTH - bubble.getWidth()) / 2f),
++            bubble.setPosition(Math.round(-bubble.getWidth() / 2f),
+                     face.getY() + Portrait.HEIGHT + BUBBLE_GAP);
+         }
+     }
+diff --git a/core/src/com/mantkowicz/light/ui/hud/TimeOfDay.java b/core/src/com/mantkowicz/light/ui/hud/TimeOfDay.java
+index e789d1d..e4d2249 100644
+--- a/core/src/com/mantkowicz/light/ui/hud/TimeOfDay.java
++++ b/core/src/com/mantkowicz/light/ui/hud/TimeOfDay.java
+@@ -100,11 +100,11 @@ public class TimeOfDay extends Group {
+     private static UiImage pictureFor(Part part) {
+         switch (part) {
+             case DAY :
+-                return UiImage.TIME_DAY;
++                return UiImage.TIME_NIGHT;
+             case DUSK :
+                 return UiImage.TIME_DUSK;
+             case NIGHT :
+-                return UiImage.TIME_NIGHT;
++                return UiImage.TIME_DAY;
+             default :
+                 return UiImage.TIME_DAWN;
+         }

@@ -1577,6 +1577,35 @@ Stardew Valley's; the owner picked "bite, then catch the leap").
   for a chest or an animal, tapped too) or is sent elsewhere, or the animal goes through a door; it moves
   with the animal. Tests: `ChosenTileTest`.
 
+## 2026‑12‑28, playtest trial (branch `claude/practical-feynman-prdm75`)
+
+- `tools/playtest`: a model (Claude Haiku, in Claude Code) plays the HTML5 build in headless Chromium as a child would, by
+  pictures and taps only, and writes a report: bugs, what was fun, a picture after every action. The game's clock stands
+  still while it thinks and its dice are seeded, both from outside: the game itself isn't changed.
+- A trial to see whether it finds bugs before anything is built on it: `trial/build.sh` builds the game clean and with
+  five planted bugs twice (patches put into temporary worktrees); `trial/ANSWERS.md` lists them. At first it found 4 of 10
+  (`trial/RESULTS.md`): it notices what its taps do, not what looks wrong on a still picture.
+- Then lists of tasks (`--tasks crops|animals|places`) and `review.py`, which plays a session's taps again in a good build
+  and has the model compare the pictures. Five more bugs, planted after both were finished, to test them fairly: 4 of
+  those 5 found, 11 of all 15. Looking at the pictures without a good build finds mostly things that aren't there.
+- Then the owner's real question: not what is broken (e2e guards that) but what it is like to play. `players.py`: six
+  first-time players (`prompts/players/`, one file each) who know nothing of the game keep a diary, an editor picks the
+  few problems worth thinking about, the owner decides. Known ones are GitHub issues labelled `playtest`; the editor
+  reads them (the players don't) and leaves alone what the owner labelled `as-intended`.
+- `expert.py`: somebody who knows the game (`prompts/rules.md`) looks for what shows for a moment or doesn't react; each
+  suspicion is played again in slow motion and judged before it is reported. Tried on the current game: 24 suspicions,
+  two real faults (not fixed here): the first tap after going through a door by its button gets stuck (the hold
+  menu "BUTTON ?" opens, the rabbit doesn't walk), and a fed chicken's buttons come back for a second before it eats.
+- `film.py`: a small film (mp4) of a session, made by playing it again.
+- Fixed in `game.py`: the game's code runs in a frame of its own whose fake clock jumped to the end of each wait at once,
+  so the game went on in one big step instead of frame by frame. The trials' results above come from before that. Also,
+  about one start in ten was a frame off (the game could start loading while the clock was being set): files wait for it now.
+- `issues.py`, `.github/workflows/playtest.yml`: at night, if the game has changed, the players and the expert play and
+  what is new becomes GitHub issues (label `playtest`), each with a film and the second at which the problem shows. Needs
+  the secret `CLAUDE_CODE_OAUTH_TOKEN`.
+- The players' rules know the talks, their languages, the help and the tips, which came to master meanwhile.
+- No deploys per pull request, no fixing or merging by agents.
+
 ## 2026‑12‑29, talks in quests (branch `quest-dialogs`)
 
 - **An animal and the rabbit talk** when a quest starts and when its thing was given and eaten (owner's choice of eight
