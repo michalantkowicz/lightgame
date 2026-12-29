@@ -163,3 +163,11 @@ worth doing. When one gets done, remove it here and describe it in [changelog.md
   the next level is drawn, or when level 1 gets its next change (it has such gaps today, e.g. between the fields).
   Open: whether fields, chests and fences count as blocking (yes: they never move), and whether a gap an animal can't
   reach matters.
+- **Night-only lights** (2026‑12‑27). At night the maps just get dark (`DayNightFeature` dims the daylight); no lamp
+  lights up. The owner's proof of concept on the closed `day-and-night` branch (PR #75, commit `09e0b82`, still on the PR
+  with the branch gone) had them: a map light with Tiled's `nightOnly` is off in full daylight and shines from dusk until
+  the day is back (`GameLight.setShining`, switched by `DayNightFeature`), four warm torches on level 1, tested by
+  `DayNightTest.nightOnlyLightsShineFromDuskToDawn`. Today's day and night was written anew (PR #77), so the commit
+  doesn't apply as it is; take its idea and redo it on `DayClock`'s dusk and dawn (`NightStartedEvent`,
+  `DayStartedEvent`). Worth doing when the nights should look cosier, or when a level gets a place the player should
+  find in the dark.

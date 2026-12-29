@@ -1554,6 +1554,11 @@ Stardew Valley's; the owner picked "bite, then catch the leap").
   They found the panel's time line thin: owner, it can be thicker (8 px, was 2 pack pixels of the clock's). A cancelled quest gets no
   pause of its own (owner): it comes again as soon as its `shouldStart` allows it (level 1's wait 20/40 s).
 
+## 2026‑12‑27, idea: night-only lights (branch `idea-night-only-lights`)
+
+- `docs/ideas.md`: lamps that shine only at night, from the owner's proof of concept on the `day-and-night` branch
+  (PR #75, closed), which was deleted with the other old branches; the day and night on master left them for later.
+
 ## 2026‑12‑27, following the finger (branch `follow-finger`)
 
 - **The rabbit goes where the finger (or mouse) is while it is held** (owner), from the press on, not after letting go:
