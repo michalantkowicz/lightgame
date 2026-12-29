@@ -165,7 +165,7 @@ public enum UiImage {
     /** The face puts its sunglasses on, then wears them with a sparkle: a fish caught. */
     TEEMO_COOL_ON("emotes_premium/row_19"),
     TEEMO_COOL("emotes_premium/row_22"),
-    /** For the talks ({@link #reaction}): eyes wide open (cut from its waking up), a heart, a red mark. */
+    /** For the talks ({@link #reaction}): a small open mouth, "oh!" (cut from a longer animation), a heart, a red mark. */
     TEEMO_SURPRISED("teemo_surprised"),
     TEEMO_LOVE("emotes_premium/row_08"),
     TEEMO_ANGRY("emotes_premium/row_25");

@@ -1,6 +1,6 @@
 {
   "atlas": "ui.atlas",
-  "uiJsonSha1": "ec53ffe4fd373538f774c75095f432cc29457a03",
+  "uiJsonSha1": "c40fa0f0f01c473926ff27d9ab512f97b31260f1",
   "images": {
     "backdrops_c1": {
       "frames": 1,
@@ -375,8 +375,8 @@
       "frames": 1
     },
     "teemo_surprised": {
-      "frames": 4,
-      "frameDuration": 0.15,
+      "frames": 6,
+      "frameDuration": 0.2,
       "playMode": "LOOP"
     },
     "tiny_emotes/happy": {

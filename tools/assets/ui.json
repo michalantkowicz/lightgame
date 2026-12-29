@@ -63,7 +63,7 @@
     {"file": "UI Sprites/Dialouge UI/Emotes/Teemo premium emote animations sprite sheet-export.png", "name": "emotes_premium",
      "frame": [32, 32], "animation": {"duration": 120}},
     {"file": "UI Sprites/Dialouge UI/Emotes/Teemo premium emote animations sprite sheet-export.png", "name": "teemo_surprised",
-     "frame": [32, 32], "offset": [160, 1280], "columns": 4, "rowCount": 1, "animation": {"duration": 150}},
+     "frame": [32, 32], "offset": [96, 1120], "columns": 6, "rowCount": 1, "animation": {"duration": 200}},
 
     {"file": "UI Sprites/Mouse sprites/*.png", "prefix": "mouse_"},
     {"file": "UI Sprites/Other UI sprites/Selectors/selectorst_*.png", "prefix": ""},

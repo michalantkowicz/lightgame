@@ -1609,7 +1609,8 @@ Stardew Valley's; the owner picked "bite, then catch the leap").
 
 - **The rabbit reacts to what the animal says**: a line's optional `reaction` in the dialog files ("surprised", "love"...:
   the `TEEMO_` animations of `UiImage`) plays over and over until the player answers; without it the face idles as before.
-  New faces from the pack: surprised (cut from its waking up), love, angry.
+  New faces from the pack: surprised (a small open mouth, cut from a longer animation; wide open eyes were
+  terrifying, owner), love, angry.
 - **The face tapped says what to do** (`quest.Advice`), besides its gesture: the optional `help` at the beginning of the
   quest's dialog file while the quest goes on, else a tip about the game, at random, from `dialogs/<language>/tips.json`.
   It stays 0.1 s a letter, at least 2.5 s. The tool button's hint ("play around!", "find") is as it was.
