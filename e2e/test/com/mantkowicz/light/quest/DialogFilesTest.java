@@ -46,6 +46,23 @@ class DialogFilesTest {
         }
     }
 
+    @Test
+    void everyHelpAndTipCanBeShown() {
+        for (Language language : Language.values()) {
+            for (String name : QuestBook.getNames()) {
+                for (Quest quest : QuestBook.create(name)) {
+                    if (quest.hasDialog()) {
+                        checkText(language + " " + name + ", help", Dialog.of(name, language).getHelp());
+                    }
+                }
+            }
+            assertTrue(Advice.tips(language).size() > 1, language + ": one tip is never said twice in a row");
+            for (String tip : Advice.tips(language)) {
+                checkText(language + " tips", tip);
+            }
+        }
+    }
+
     /** The line, and every line its answers lead to: no way comes back to a line said before, so each one ends. */
     private static void check(String quest, Dialog dialog, String name, Set<String> before) {
         String where = quest + ", line " + name;

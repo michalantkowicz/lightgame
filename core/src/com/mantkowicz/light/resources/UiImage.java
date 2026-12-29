@@ -81,7 +81,7 @@ public enum UiImage {
      */
     DREAM_BUBBLE("dream_bubble"),
     /** The animals' faces on the quest panel (who asks): the emoji sheet's brown cow, chicken and chick. */
-    COW_FACE("emojis/285"),
+    COW_FACE("emojis/cow"),
     /** The quest panel's cancel button (an X) and the arrow between who asks and what it asks for (turned right). */
     CLOSE_ICON("icons/close"),
     /** The quest's cancel button's X: the pack's X in red (drawn by tools/assets/quest_icons.py). */
@@ -107,12 +107,16 @@ public enum UiImage {
     EMOJI_MILK("emojis/milk"),
     EMOJI_TOMATO("emojis/tomato"),
     EMOJI_EGG("emojis/egg"),
+    EMOJI_CORN("emojis/corn"),
+    EMOJI_CARROT("emojis/carrot"),
+    EMOJI_FROG("emojis/frog"),
+    EMOJI_WATER("emojis/water"),
     /** The languages in the settings. */
     FLAG_UK("emojis/flag_uk"),
     FLAG_POLAND("emojis/flag_poland"),
     ARROW_LEFT_ICON("icons/arrow_left"),
-    CHICKEN_FACE("emojis/250"),
-    CHICK_FACE("emojis/252"),
+    CHICKEN_FACE("emojis/chicken"),
+    CHICK_FACE("emojis/chick"),
     /**
      * The day clock at the top left (the weather UI's frame without its label): a picture for the part of the day in
      * its left window, the day's scale in its right one with an arrow over it.
@@ -160,7 +164,11 @@ public enum UiImage {
     TEEMO_SAD("emotes_premium/row_24"),
     /** The face puts its sunglasses on, then wears them with a sparkle: a fish caught. */
     TEEMO_COOL_ON("emotes_premium/row_19"),
-    TEEMO_COOL("emotes_premium/row_22");
+    TEEMO_COOL("emotes_premium/row_22"),
+    /** For the talks ({@link #reaction}): a small open mouth, "oh!" (cut from a longer animation), a heart, a red mark. */
+    TEEMO_SURPRISED("teemo_surprised"),
+    TEEMO_LOVE("emotes_premium/row_08"),
+    TEEMO_ANGRY("emotes_premium/row_25");
 
     /** Where {@link #HAND_POINTING}'s finger tip is: this many pack pixels from the picture's left (on its top). */
     public static final int HAND_TIP_X = 5;
@@ -190,5 +198,19 @@ public enum UiImage {
             }
         }
         throw new IllegalArgumentException("No emoji is called '" + name + "'");
+    }
+
+    /**
+     * The player's face called so, e.g. "surprised" for {@link #TEEMO_SURPRISED}.
+     *
+     * @throws IllegalArgumentException when there is none
+     */
+    public static UiImage reaction(String name) {
+        for (UiImage image : values()) {
+            if (image.name().equalsIgnoreCase("TEEMO_" + name)) {
+                return image;
+            }
+        }
+        throw new IllegalArgumentException("The player's face has no reaction '" + name + "'");
     }
 }

@@ -1,5 +1,8 @@
 {
+  help: "Find a pumpkin {pumpkin} and give it to the cow."
+
   ask: {
+    reaction: surprised
     say: "Moo! I am so hungry."
     answers: [
       { text: "What food?", next: pumpkin }
@@ -23,6 +26,7 @@
   }
 
   thanks: {
+    reaction: love
     say: "Yummy! Here is some milk for you. {milk}"
     answers: [{ text: "Thank you!" }]
   }

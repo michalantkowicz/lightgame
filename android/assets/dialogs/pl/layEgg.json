@@ -1,5 +1,8 @@
 {
+  help: "Znajdź pomidora {tomato} i daj go kurze."
+
   ask: {
+    reaction: surprised
     say: "Ko ko! Poproszę pomidora! {tomato}"
     answers: [
       { text: "Dobrze!", next: agreed }
@@ -16,6 +19,7 @@
   }
 
   thanks: {
+    reaction: love
     say: "Mniam! Jajko dla ciebie. {egg}"
     answers: [{ text: "Dziękuję!" }]
   }

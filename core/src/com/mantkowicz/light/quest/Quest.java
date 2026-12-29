@@ -85,6 +85,11 @@ public abstract class Quest {
         steps.add(new QuestStep.Talk(line));
     }
 
+    /** Do they talk in it (then it has a {@link Dialog})? */
+    final boolean hasDialog() {
+        return getSteps().stream().anyMatch(step -> step instanceof QuestStep.Talk);
+    }
+
     /** It waits until the player gives it a crop of this type. */
     protected final void waitFor(CropType crop) {
         waitFor(Thing.crop(crop));

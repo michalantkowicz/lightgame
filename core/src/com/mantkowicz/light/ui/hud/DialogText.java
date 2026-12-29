@@ -14,14 +14,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A dialog's text in lines at most this wide, as big as the HUD; a {@link Thing}'s name in braces is its picture,
+ * A text in lines at most this wide; a {@link Thing}'s name in braces is its picture,
  * an emoji's between colons that emoji.
  */
 final class DialogText extends Group {
     /** Between words and between lines, in pack pixels. */
-    private static final float SPACE = 4, LINE_GAP = 4;
+    private static final float SPACE = 3, LINE_GAP = 4;
 
-    DialogText(ResourcesService resources, String text, float maxWidth) {
+    /** Screen pixels per pack pixel. */
+    private final int scale;
+
+    DialogText(ResourcesService resources, String text, float maxWidth, int scale) {
+        this.scale = scale;
         List<Actor> row = new ArrayList<>();
         float x = 0;
         for (String word : text.split(" ")) {
@@ -33,7 +37,7 @@ final class DialogText extends Group {
             piece.setX(x);
             row.add(piece);
             setWidth(Math.max(getWidth(), x + piece.getWidth()));
-            x += piece.getWidth() + SPACE * Hud.SCALE;
+            x += piece.getWidth() + SPACE * scale;
         }
         addRow(row);
     }
@@ -44,7 +48,7 @@ final class DialogText extends Group {
         for (Actor piece : row) {
             height = Math.max(height, piece.getHeight());
         }
-        float up = height + (getHeight() > 0 ? LINE_GAP * Hud.SCALE : 0);
+        float up = height + (getHeight() > 0 ? LINE_GAP * scale : 0);
         for (Actor above : getChildren()) {
             above.moveBy(0, up);
         }
@@ -56,7 +60,7 @@ final class DialogText extends Group {
         row.clear();
     }
 
-    private static Actor piece(ResourcesService resources, String word) {
+    private Actor piece(ResourcesService resources, String word) {
         if (word.startsWith("{")) {
             return picture(Thing.named(word.substring(1, word.length() - 1)).create(resources).getPicture());
         }
@@ -71,16 +75,16 @@ final class DialogText extends Group {
         return text.startsWith(":");
     }
 
-    private static Actor word(ResourcesService resources, String word) {
+    private Actor word(ResourcesService resources, String word) {
         Label label = new Label(word, new Label.LabelStyle(resources.getFont(), UiStyle.TEXT));
-        label.setFontScale(Hud.SCALE);
+        label.setFontScale(scale);
         label.setSize(label.getPrefWidth(), label.getPrefHeight());
         return label;
     }
 
-    private static Actor picture(TextureRegion region) {
+    private Actor picture(TextureRegion region) {
         Image picture = new Image(region);
-        picture.setSize(region.getRegionWidth() * Hud.SCALE, region.getRegionHeight() * Hud.SCALE);
+        picture.setSize(region.getRegionWidth() * scale, region.getRegionHeight() * scale);
         return picture;
     }
 }

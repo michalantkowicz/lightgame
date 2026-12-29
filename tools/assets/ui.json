@@ -62,6 +62,8 @@
      "frame": [32, 32], "animation": {"duration": 120}},
     {"file": "UI Sprites/Dialouge UI/Emotes/Teemo premium emote animations sprite sheet-export.png", "name": "emotes_premium",
      "frame": [32, 32], "animation": {"duration": 120}},
+    {"file": "UI Sprites/Dialouge UI/Emotes/Teemo premium emote animations sprite sheet-export.png", "name": "teemo_surprised",
+     "frame": [32, 32], "offset": [96, 1120], "columns": 6, "rowCount": 1, "animation": {"duration": 200}},
 
     {"file": "UI Sprites/Mouse sprites/*.png", "prefix": "mouse_"},
     {"file": "UI Sprites/Other UI sprites/Selectors/selectorst_*.png", "prefix": ""},
@@ -82,7 +84,7 @@
      "columns": 2, "rowCount": 2, "names": {"0": "empty", "1": "full", "2": "full_pink"}},
 
     {"file": "emojis/Emoji spritesheet.png", "name": "emojis", "frame": [32, 32], "names": {"312": "sun", "160": "apple", "92": "heart", "89": "zzz",
-     "0": "smile", "9": "sad", "86": "question", "110": "yes", "114": "no", "167": "tomato", "172": "pumpkin", "254": "egg", "284": "milk",
+     "0": "smile", "9": "sad", "86": "question", "110": "yes", "114": "no", "167": "tomato", "172": "pumpkin", "254": "egg", "250": "chicken", "252": "chick", "285": "cow", "70": "frog", "164": "corn", "165": "carrot", "247": "water", "284": "milk",
      "390": "flag_uk", "423": "flag_poland"}},
     {"file": "emojis/Wave hand.png", "name": "emojis/bye"},
     {"file": "emojis/tiny emotes.png", "name": "tiny_emotes", "frame": [16, 16],

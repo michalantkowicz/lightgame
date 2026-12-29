@@ -13,6 +13,7 @@ import com.mantkowicz.light.actor.Item;
 import com.mantkowicz.light.character.Player;
 import com.mantkowicz.light.context.GameContext;
 import com.mantkowicz.light.event.GameEventService;
+import com.mantkowicz.light.quest.Advice;
 import com.mantkowicz.light.quest.QuestJournal;
 import com.mantkowicz.light.resources.ResourcesService;
 import com.mantkowicz.light.resources.UiImage;
@@ -30,7 +31,7 @@ import java.util.function.IntPredicate;
  * settings only after a 3-second hold. Nothing else; the world gets the rest of the screen.
  * <p>
  * The face reacts to the field: picking a crop makes it happy, pulling out a weed makes it sweat and say so; tapped
- * (or the stamina bar under it), it plays a gesture ({@link FaceReactions}).
+ * (or the stamina bar under it), it plays a gesture and says what to do ({@link FaceReactions}).
  * <p>
  * Unlike the design, the action isn't on the face but on its own round button beside it (the tool button); the day picture is left out
  * for now.
@@ -132,6 +133,7 @@ public class Hud extends Group {
                 BackpackSlots.SLOT_GAP, BackpackSlots.SLOT_WIDTH, BackpackSlots.SLOT_HEIGHT, throwOutSlot);
         addActor(questPanel);
         flights.setQuestPanel(questPanel);
+        reactions.setAdvice(new Advice(journal));
         placeQuestPanel();
     }
 

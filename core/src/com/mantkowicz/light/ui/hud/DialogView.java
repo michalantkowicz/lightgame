@@ -85,10 +85,10 @@ public final class DialogView extends Group {
         this.onEnd = onEnd;
         darkness = new Image(resources.getTexture("black.png"));
         darkness.getColor().a = MAP_DARKNESS;
-        darkness.addListener(new InputListener() {
+        addListener(new InputListener() {
             @Override
             public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
-                return true; // the tap stays here: nobody walks
+                return true; // a tap anywhere (the darkness, a face, a bubble) stays here: nobody walks
             }
         });
         addActor(darkness);
@@ -112,11 +112,7 @@ public final class DialogView extends Group {
                 y -= ANSWER_HEIGHT + GAP;
             }
         }
-        Portrait player = new Portrait(resources, "teemo", Hud.AWAKE);
-        add(player, WIDTH - MARGIN - Portrait.WIDTH, BOTTOM + (answersHeight - Portrait.HEIGHT) / 2f);
-        if (thinking) {
-            darken(player, THINKING_BRIGHTNESS);
-        }
+        add(playersFace(line), WIDTH - MARGIN - Portrait.WIDTH, BOTTOM + (answersHeight - Portrait.HEIGHT) / 2f);
 
         float sayY = BOTTOM + answersHeight + GAP;
         add(new Portrait(resources, animal.name(), new Portrait.Idle("still", null, animal, 0)), MARGIN, sayY);
@@ -126,6 +122,17 @@ public final class DialogView extends Group {
         if (last != null) {
             addLast(last, sayY + Math.max(Portrait.HEIGHT, say.getHeight()) + GAP, thinking ? 1 : LAST_BRIGHTNESS);
         }
+    }
+
+    /** Dark while the animal thinks (no line), else reacting to its line until the player answers. */
+    private Portrait playersFace(Dialog.Line line) {
+        Portrait player = new Portrait(resources, "teemo", Hud.AWAKE);
+        if (line == null) {
+            darken(player, THINKING_BRIGHTNESS);
+        } else if (line.reaction() != null) {
+            player.play(line.reaction(), Float.MAX_VALUE);
+        }
+        return player;
     }
 
     private void addPictureAnswers(List<Dialog.Answer> answers, float y) {
@@ -172,7 +179,7 @@ public final class DialogView extends Group {
         Image background = new Image(new NinePatchDrawable(patch));
         background.setSize(width, height);
         button.addActor(background);
-        DialogText text = new DialogText(resources, answer.text(), width - 2 * BORDER * Hud.SCALE);
+        DialogText text = new DialogText(resources, answer.text(), width - 2 * BORDER * Hud.SCALE, Hud.SCALE);
         text.setPosition(Math.round((width - text.getWidth()) / 2f),
                 Math.round((height - text.getHeight()) / 2f + Hud.SCALE)); // the button's side is under its face
         button.addActor(text);
@@ -215,7 +222,7 @@ public final class DialogView extends Group {
         NinePatch patch = new NinePatch(parts);
         patch.scale(Hud.SCALE, Hud.SCALE);
         float pointerOut = BOX_X * Hud.SCALE;
-        DialogText text = new DialogText(resources, words, maxWidth - 2 * padX - pointerOut);
+        DialogText text = new DialogText(resources, words, maxWidth - 2 * padX - pointerOut, Hud.SCALE);
 
         Group bubble = new Group();
         bubble.setSize(text.getWidth() + 2 * padX + pointerOut, text.getHeight() + 2 * padY);

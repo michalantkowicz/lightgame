@@ -1,6 +1,6 @@
 {
   "atlas": "ui.atlas",
-  "uiJsonSha1": "c8471c36b7bb1a3ecd8b3d2da41680d06b48c2e1",
+  "uiJsonSha1": "c40fa0f0f01c473926ff27d9ab512f97b31260f1",
   "images": {
     "backdrops_c1": {
       "frames": 1,
@@ -67,19 +67,25 @@
     "dream_bubble": {
       "frames": 1
     },
-    "emojis/250": {
-      "frames": 1
-    },
-    "emojis/252": {
-      "frames": 1
-    },
-    "emojis/285": {
-      "frames": 1
-    },
     "emojis/apple": {
       "frames": 1
     },
     "emojis/bye": {
+      "frames": 1
+    },
+    "emojis/carrot": {
+      "frames": 1
+    },
+    "emojis/chick": {
+      "frames": 1
+    },
+    "emojis/chicken": {
+      "frames": 1
+    },
+    "emojis/corn": {
+      "frames": 1
+    },
+    "emojis/cow": {
       "frames": 1
     },
     "emojis/egg": {
@@ -89,6 +95,9 @@
       "frames": 1
     },
     "emojis/flag_uk": {
+      "frames": 1
+    },
+    "emojis/frog": {
       "frames": 1
     },
     "emojis/heart": {
@@ -118,6 +127,9 @@
     "emojis/tomato": {
       "frames": 1
     },
+    "emojis/water": {
+      "frames": 1
+    },
     "emojis/yes": {
       "frames": 1
     },
@@ -136,6 +148,11 @@
     },
     "emotes_premium/row_05": {
       "frames": 4,
+      "frameDuration": 0.12,
+      "playMode": "LOOP"
+    },
+    "emotes_premium/row_08": {
+      "frames": 2,
       "frameDuration": 0.12,
       "playMode": "LOOP"
     },
@@ -166,6 +183,11 @@
     },
     "emotes_premium/row_24": {
       "frames": 6,
+      "frameDuration": 0.12,
+      "playMode": "LOOP"
+    },
+    "emotes_premium/row_25": {
+      "frames": 2,
       "frameDuration": 0.12,
       "playMode": "LOOP"
     },
@@ -351,6 +373,11 @@
     },
     "stars/treasure": {
       "frames": 1
+    },
+    "teemo_surprised": {
+      "frames": 6,
+      "frameDuration": 0.2,
+      "playMode": "LOOP"
     },
     "tiny_emotes/happy": {
       "frames": 1
