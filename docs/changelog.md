@@ -1603,6 +1603,7 @@ Stardew Valley's; the owner picked "bite, then catch the leap").
 - `issues.py`, `.github/workflows/playtest.yml`: at night, if the game has changed, the players and the expert play and
   what is new becomes GitHub issues (label `playtest`), each with a film and the second at which the problem shows. Needs
   the secret `CLAUDE_CODE_OAUTH_TOKEN`.
+- The players' rules know the talks, their languages, the help and the tips, which came to master meanwhile.
 - No deploys per pull request, no fixing or merging by agents.
 
 ## 2026‑12‑29, talks in quests (branch `quest-dialogs`)
