@@ -2,6 +2,7 @@
 """One playtest: a model plays the HTML5 game in a headless browser and reports what is broken and what is fun.
 
     playtest.py --dir html/build/dist --persona toddler
+    playtest.py --dir html/build/dist --tasks crops
     playtest.py --url https://gra.antkowicz.pl/ --persona quester --show
 
 The model runs in Claude Code (`claude`), signed in as you: it uses your subscription. See README.md.
@@ -22,6 +23,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PERSONAS = ["toddler", "quester"]
+TOOL_MILLISECONDS = "300000"  # a wait given up half way would leave the game ahead of what session.json says
+TASKS = ["crops", "animals", "places"]
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -37,26 +40,37 @@ def serve(directory):
     return f"http://127.0.0.1:{httpd.server_port}/"
 
 
-def play(url, out, persona, model, actions, seed, show, minutes):
-    """Runs the session; returns Claude Code's exit code (None: it ran out of time)."""
-    environment = {"PLAYTEST_URL": url, "PLAYTEST_OUT": str(out), "PLAYTEST_ACTIONS": str(actions),
-                   "PLAYTEST_SEED": str(seed), "PLAYTEST_SHOW": "1" if show else "0"}
-    config = {"mcpServers": {"game": {"command": sys.executable, "args": [str(HERE / "server.py")],
-                                      "env": environment}}}
-    rules = (HERE / "prompts/rules.md").read_text().replace("{actions}", str(actions))
-    rules += "\n" + (HERE / f"prompts/{persona}.md").read_text()
-    # no built-in tools, no settings, an empty folder: the tester can't read the code (nor the planted bugs)
+def run_claude(prompt, rules, server, environment, model, out, minutes):
+    """
+    A session of Claude Code with this server's tools and nothing else; returns its exit code (None: out of time).
+    No built-in tools, no settings, an empty folder: it can't read the code (nor the planted bugs).
+    """
+    config = {"mcpServers": {"game": {"command": sys.executable, "args": [str(HERE / server)], "env": environment}}}
     with tempfile.TemporaryDirectory() as empty, open(out / "transcript.jsonl", "w") as transcript:
-        command = ["claude", "-p", "Play the game now. Start with `look`.", "--model", model,
+        command = ["claude", "-p", prompt, "--model", model,
                    "--system-prompt", rules, "--tools", "", "--mcp-config", json.dumps(config), "--strict-mcp-config",
                    "--allowedTools", "mcp__game", "--setting-sources", "", "--no-session-persistence",
                    "--output-format", "stream-json", "--verbose"]
         try:
             return subprocess.run(command, cwd=empty, stdin=subprocess.DEVNULL, stdout=transcript,
                                   stderr=subprocess.STDOUT, timeout=minutes * 60,
-                                  env={**os.environ, "MCP_TIMEOUT": "90000"}).returncode
+                                  env={**os.environ, "MCP_TIMEOUT": "90000",
+                                       "MCP_TOOL_TIMEOUT": TOOL_MILLISECONDS}).returncode
         except subprocess.TimeoutExpired:
             return None
+
+
+def play(url, out, persona, tasks, model, actions, seed, show, minutes):
+    """Runs the session; returns Claude Code's exit code (None: it ran out of time)."""
+    environment = {"PLAYTEST_URL": url, "PLAYTEST_OUT": str(out), "PLAYTEST_ACTIONS": str(actions),
+                   "PLAYTEST_SEED": str(seed), "PLAYTEST_SHOW": "1" if show else "0"}
+    how = (HERE / (f"prompts/tasks/{tasks}.md" if tasks else f"prompts/{persona}.md")).read_text()
+    rules = (HERE / "prompts/rules.md").read_text().replace("{actions}", str(actions))
+    if tasks:
+        environment["PLAYTEST_TASKS"] = str(sum(line[0].isdigit() for line in how.splitlines()))
+        rules += "\n" + (HERE / "prompts/tasks.md").read_text()
+    rules += "\n" + how
+    return run_claude("Play the game now. Start with `look`.", rules, "server.py", environment, model, out, minutes)
 
 
 def result_of(out):
@@ -86,6 +100,10 @@ def write_report(out, title, session, result):
                   "", f"**Expected:** {bug['expected']}", ""]
         lines += [f'<img src="{pictures[a]}" width="300" alt="action {a}">' for a in bug["actions"][:3] if a in pictures]
         lines += [""]
+    if session["tasks"]:
+        lines += ["## Tasks", ""]
+        lines += [f"- {done['task']}: **{done['result']}**. Before: {done['before']} After: {done['after']}"
+                  for done in session["tasks"]] + [""]
     lines += ["## How it was to play", ""]
     if summary:
         lines += [f"- Fun: {summary['fun']}", f"- Less fun: {summary['lessFun']}",
@@ -104,7 +122,9 @@ def main():
     where = parser.add_mutually_exclusive_group(required=True)
     where.add_argument("--url", help="a deployed game")
     where.add_argument("--dir", type=Path, help="a built game (html/build/dist), served from here")
-    parser.add_argument("--persona", choices=PERSONAS, default="toddler")
+    how = parser.add_mutually_exclusive_group()
+    how.add_argument("--persona", choices=PERSONAS, default="toddler", help="play freely, like this child")
+    how.add_argument("--tasks", choices=TASKS, help="go through this list of things to try")
     parser.add_argument("--model", default="claude-haiku-5-5")
     parser.add_argument("--actions", type=int, default=60)
     parser.add_argument("--seed", type=int, default=1, help="the same seed: the same dice in the game")
@@ -121,11 +141,12 @@ def main():
     out = out.resolve()
     out.mkdir(parents=True)
     url = options.url or serve(options.dir)
-    code = play(url, out, options.persona, options.model, options.actions, options.seed, options.show, options.minutes)
+    code = play(url, out, options.persona, options.tasks, options.model,
+                options.actions, options.seed, options.show, options.minutes)
     if not (out / "session.json").exists():
         sys.exit(f"The game or the tester did not start, see {out / 'transcript.jsonl'}")
     session, result = json.loads((out / "session.json").read_text()), result_of(out)
-    write_report(out, f"Playtest: {options.persona}, {options.model}, seed {options.seed}", session, result)
+    write_report(out, f"Playtest: {options.tasks or options.persona}, {options.model}, seed {options.seed}", session, result)
     print(f"{out / 'report.md'}: {len(session['actions'])} actions, {len(session['reports'])} bugs, "
           f"${result.get('total_cost_usd', 0):.3f}")
     if code != 0 or result.get("is_error"):

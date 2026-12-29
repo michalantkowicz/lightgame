@@ -1,0 +1,104 @@
+# At night, when the game has changed since the last time: model players and the expert play it, and what they find
+# becomes issues labelled `playtest`, each with a film (tools/playtest/README.md).
+#
+# Required secret (Settings → Secrets and variables → Actions):
+#   CLAUDE_CODE_OAUTH_TOKEN  - from `claude setup-token`: the models play on this Claude subscription
+# Optional, when the run warns that an issue has no film:
+#   PLAYTEST_FILM_TOKEN      - a classic personal access token (public_repo) allowed to upload films to issues
+
+name: Playtest
+
+on:
+  schedule:
+    - cron: "37 1 * * *"   # UTC
+  workflow_dispatch:       # by hand: plays even if nothing has changed
+
+concurrency:
+  group: playtest
+
+permissions:
+  contents: read
+  issues: write
+  actions: read
+
+jobs:
+  playtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ANDROID_HOME: ""       # as in tests.yml: without the android module
+      ANDROID_SDK_ROOT: ""
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Compared with the last run that went well, so a night that failed is made up for.
+      - name: Has the game changed?
+        id: game
+        run: |
+          last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/playtest.yml/runs?status=success&branch=$GITHUB_REF_NAME&per_page=1" \
+            --jq '.workflow_runs[0].head_sha // ""')
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ -n "$last" ] && git diff --quiet "$last" HEAD -- core html; then
+            echo "The game is as it was at $last: nobody plays." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Java
+        if: steps.game.outputs.changed
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle
+        if: steps.game.outputs.changed
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build HTML5 version
+        if: steps.game.outputs.changed
+        run: |
+          chmod +x gradlew
+          ./gradlew html:dist --no-daemon
+
+      - name: Install Claude Code and the browser
+        if: steps.game.outputs.changed
+        run: |
+          npm install -g @anthropic-ai/claude-code
+          python3 -m venv build/playtest/venv
+          build/playtest/venv/bin/pip install -q -r tools/playtest/requirements.txt
+          build/playtest/venv/bin/playwright install --with-deps chromium
+
+      - name: Players
+        if: steps.game.outputs.changed
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          PLAYTEST_FILM_TOKEN: ${{ secrets.PLAYTEST_FILM_TOKEN }}
+        run: |
+          build/playtest/venv/bin/python tools/playtest/players.py play --dir html/build/dist \
+            --out build/playtest/players --publish
+
+      # After the players, so it knows their issues too.
+      - name: The expert
+        if: steps.game.outputs.changed
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          PLAYTEST_FILM_TOKEN: ${{ secrets.PLAYTEST_FILM_TOKEN }}
+        run: |
+          build/playtest/venv/bin/python tools/playtest/expert.py play --dir html/build/dist \
+            --diaries build/playtest/players --out build/playtest/expert --publish
+
+      # Only to find out why a night failed; the findings are in the issues.
+      - name: Keep the records of a failed night
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playtest
+          path: |
+            build/playtest/players/**/*.json*
+            build/playtest/expert/**/*.json*
+          retention-days: 7
+          if-no-files-found: ignore

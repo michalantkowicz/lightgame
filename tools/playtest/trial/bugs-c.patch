@@ -1,0 +1,71 @@
+diff --git a/core/src/com/mantkowicz/light/actor/CropType.java b/core/src/com/mantkowicz/light/actor/CropType.java
+index 0628597..aae9bb2 100644
+--- a/core/src/com/mantkowicz/light/actor/CropType.java
++++ b/core/src/com/mantkowicz/light/actor/CropType.java
+@@ -13,7 +13,7 @@ import java.util.List;
+  */
+ public enum CropType {
+     CORN("corn", "farm_items/row_01", Sprite.PLANT_CORN, Sprite.SIGN_CORN),
+-    CARROT("carrot", "farm_items/row_02", Sprite.PLANT_CARROT, Sprite.SIGN_CARROT),
++    CARROT("carrot", "farm_items/row_02", Sprite.PLANT_CARROT, Sprite.SIGN_TOMATO),
+     TOMATO("tomato", "farm_items/row_04", Sprite.PLANT_TOMATO, Sprite.SIGN_TOMATO),
+     PUMPKIN("pumpkin", "farm_items/row_09", Sprite.PLANT_PUMPKIN, Sprite.SIGN_PUMPKIN),
+     CUCUMBER("cucumber", "farm_items/row_14", Sprite.PLANT_CUCUMBER, Sprite.SIGN_CUCUMBER);
+diff --git a/core/src/com/mantkowicz/light/character/Chicken.java b/core/src/com/mantkowicz/light/character/Chicken.java
+index 9176822..cff6bac 100644
+--- a/core/src/com/mantkowicz/light/character/Chicken.java
++++ b/core/src/com/mantkowicz/light/character/Chicken.java
+@@ -192,7 +192,6 @@ public class Chicken extends FarmAnimal implements Sheltered {
+                 bird.getHeight());
+         hearts.setOrigin(bird.getOriginX(), bird.getOriginY()); // looking left, the hearts turn with it
+         hearts.setScaleX(bird.getScaleX());
+-        addActor(hearts);
+     }
+ 
+     /** Are hearts over it right now (it is happy or enjoys a stroke)? */
+diff --git a/core/src/com/mantkowicz/light/plugin/AnimationPlugin.java b/core/src/com/mantkowicz/light/plugin/AnimationPlugin.java
+index 233a777..43e9fab 100644
+--- a/core/src/com/mantkowicz/light/plugin/AnimationPlugin.java
++++ b/core/src/com/mantkowicz/light/plugin/AnimationPlugin.java
+@@ -172,7 +172,7 @@ public class AnimationPlugin implements Plugin {
+         if (ax < 0.001f && ay < 0.001f) {
+             return;
+         }
+-        Direction horizontal = dx > 0 ? RIGHT : LEFT;
++        Direction horizontal = dx > 0 ? LEFT : RIGHT;
+         Direction vertical = dy > 0 ? UP : DOWN;
+         if (ax > ay * DOMINANCE) {
+             direction = horizontal;
+diff --git a/core/src/com/mantkowicz/light/ui/collect/PlayerCollectResolver.java b/core/src/com/mantkowicz/light/ui/collect/PlayerCollectResolver.java
+index d98747f..6ec3a07 100644
+--- a/core/src/com/mantkowicz/light/ui/collect/PlayerCollectResolver.java
++++ b/core/src/com/mantkowicz/light/ui/collect/PlayerCollectResolver.java
+@@ -161,15 +161,6 @@ public class PlayerCollectResolver implements CollectResolver {
+         }
+         backpack.put(slot, lying.getItem());
+         lying.remove();
+-        ItemOnGround down = new ItemOnGround(context, going);
+-        context.getGameStage().addActor(down);
+-        dropped = down;
+-        droppedOn = player.getTile();
+-        down.flyOnto(player.getCenter(), player.getTile(), () -> {
+-            if (dropped == down) {
+-                dropped = null;
+-            }
+-        });
+         return true;
+     }
+ 
+diff --git a/core/src/com/mantkowicz/light/ui/hud/BackpackSlots.java b/core/src/com/mantkowicz/light/ui/hud/BackpackSlots.java
+index 18dd966..13e5f60 100644
+--- a/core/src/com/mantkowicz/light/ui/hud/BackpackSlots.java
++++ b/core/src/com/mantkowicz/light/ui/hud/BackpackSlots.java
+@@ -120,7 +120,7 @@ public class BackpackSlots {
+             slot.setPosition(x, bottom);
+             Image item = slotItems.get(i);
+             item.setPosition(x + (slot.getWidth() - item.getWidth()) / 2f,
+-                    slot.getY() + (slot.getHeight() - item.getHeight()) / 2f + 4);
++                    slot.getY() + (slot.getHeight() - item.getHeight()) / 2f + (i == 1 ? 44 : 4));
+             x -= SLOT_GAP;
+         }
+     }
