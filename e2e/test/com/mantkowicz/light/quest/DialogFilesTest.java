@@ -3,7 +3,9 @@ package com.mantkowicz.light.quest;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.mantkowicz.light.e2e.GameDriver;
+import com.mantkowicz.light.resources.Language;
 import com.mantkowicz.light.resources.UiFont;
+import com.mantkowicz.light.resources.UiImage;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -13,7 +15,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Every quest's dialog file (android/assets/dialogs) is there and can be talked through to its end. */
+/** Every quest's dialog file (android/assets/dialogs) is there in every language and can be talked through to its end. */
 class DialogFilesTest {
     private static final int MOST_ANSWERS = 2;
     /** An answer longer than this doesn't fit its button. */
@@ -35,7 +37,9 @@ class DialogFilesTest {
             for (Quest quest : QuestBook.create(name)) {
                 for (QuestStep step : quest.getSteps()) {
                     if (step instanceof QuestStep.Talk talk) {
-                        check(name, Dialog.of(name), talk.getLine(), new HashSet<>());
+                        for (Language language : Language.values()) {
+                            check(language + " " + name, Dialog.of(name, language), talk.getLine(), new HashSet<>());
+                        }
                     }
                 }
             }
@@ -60,11 +64,13 @@ class DialogFilesTest {
         }
     }
 
-    /** The font has every letter, and what is in braces has a picture. */
+    /** The font has every letter, and what is in braces (a thing) or between colons (an emoji) has a picture. */
     private static void checkText(String where, String text) {
         for (String word : text.split(" ")) {
             if (word.startsWith("{")) {
                 Thing.named(word.substring(1, word.length() - 1));
+            } else if (word.startsWith(":")) {
+                UiImage.emoji(word.substring(1, word.length() - 1));
             } else {
                 assertTrue(word.chars().allMatch(letter -> font.hasGlyph((char) letter)),
                         where + ": the font has no letter for all of '" + word + "'");

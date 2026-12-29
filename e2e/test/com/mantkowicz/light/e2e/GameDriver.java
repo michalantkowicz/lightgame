@@ -81,6 +81,7 @@ import com.mantkowicz.light.quest.QuestBook;
 import com.mantkowicz.light.quest.QuestJournal;
 import com.mantkowicz.light.quest.QuestRun;
 import com.mantkowicz.light.quest.QuestWorld;
+import com.mantkowicz.light.resources.Language;
 import com.mantkowicz.light.resources.ResourcesService;
 import com.mantkowicz.light.resources.Sprite;
 import com.mantkowicz.light.resources.SpriteSheet;
@@ -173,6 +174,7 @@ public final class GameDriver {
     private static GameDriver start(String mapName, float cameraZoom) {
         MathUtils.random.setSeed(RANDOM_SEED); // the game's random choices (where a thrown item lands) repeat every run
         GameDriver driver = new GameDriver(mapName, cameraZoom);
+        Language.use(Language.ENGLISH); // whatever this computer's language is, or the last test chose
         driver.frames(START_FRAMES);
         return driver;
     }
@@ -394,6 +396,25 @@ public final class GameDriver {
     /** Short tap on the stamina bar under the face. */
     public void tapStaminaBar() {
         tap(uiScreenPosition(hud().getStamina()));
+    }
+
+    /** Taps the button of a language ("en", "pl", "pictures") in the open settings window. */
+    public void chooseLanguage(String folder) {
+        for (Language language : Language.values()) {
+            if (language.getFolder().equals(folder)) {
+                tap(uiScreenPosition(hud().getSettings().getLanguageButton(language)));
+            }
+        }
+    }
+
+    /** The language marked as chosen in the open settings window. */
+    public String markedLanguage() {
+        for (Language language : Language.values()) {
+            if (hud().getSettings().getLanguageButton(language).isChecked()) {
+                return language.getFolder();
+            }
+        }
+        throw new IllegalStateException("No language is marked");
     }
 
     /** Taps the check mark of the open settings window. */

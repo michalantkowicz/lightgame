@@ -4,8 +4,11 @@ import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.ApplicationListener;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputProcessor;
+import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.backends.headless.HeadlessApplication;
 import com.badlogic.gdx.backends.headless.HeadlessApplicationConfiguration;
+import com.badlogic.gdx.backends.headless.HeadlessPreferences;
+import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.math.MathUtils;
 import com.mantkowicz.light.game.Main;
@@ -58,8 +61,15 @@ public final class HeadlessGame {
         }
         HeadlessApplicationConfiguration configuration = new HeadlessApplicationConfiguration();
         configuration.updatesPerSecond = 1;
+        FileHandle preferences = FileHandle.tempDirectory("lightgame-tests").child("preferences");
         new HeadlessApplication(new ApplicationAdapter() {
-        }, configuration);
+        }, configuration) {
+            /** Not the ones of the game played on this computer. */
+            @Override
+            public Preferences getPreferences(String name) {
+                return new HeadlessPreferences(preferences);
+            }
+        };
         Gdx.gl = Gdx.gl20 = NoOpGL.create();
         // the no-op GL reports no shader uniforms; don't fail when the game sets one
         ShaderProgram.pedantic = false;

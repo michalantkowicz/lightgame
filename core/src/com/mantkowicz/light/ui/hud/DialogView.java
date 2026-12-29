@@ -33,6 +33,8 @@ public final class DialogView extends Group {
     private static final float WIDTH = 800;
     private static final float MARGIN = 20, BOTTOM = 36, GAP = 28;
     private static final float ANSWER_WIDTH = WIDTH - 3 * MARGIN - Portrait.WIDTH - 4, ANSWER_HEIGHT = 100;
+    /** Answers in pictures are higher, and next to each other. */
+    private static final float PICTURE_ANSWER_HEIGHT = 168;
     private static final float MAP_DARKNESS = 0.45f, THINKING_BRIGHTNESS = 0.6f, LAST_BRIGHTNESS = 0.68f;
     /** Around the text in the animal's bubble and in the player's, and how wide they may be. */
     private static final float SAY_PAD_X = 40, SAY_PAD_Y = 32, LAST_PAD_X = 28, LAST_PAD_Y = 22;
@@ -101,10 +103,14 @@ public final class DialogView extends Group {
         column.clearChildren();
         List<Dialog.Answer> answers = thinking ? List.of() : line.answers();
         float answersHeight = Math.max(2, answers.size()) * (ANSWER_HEIGHT + GAP) - GAP;
-        float y = BOTTOM + (answersHeight + answers.size() * (ANSWER_HEIGHT + GAP) - GAP) / 2f - ANSWER_HEIGHT;
-        for (Dialog.Answer answer : answers) {
-            add(answerButton(answer), MARGIN, y);
-            y -= ANSWER_HEIGHT + GAP;
+        if (!answers.isEmpty() && DialogText.isEmoji(answers.get(0).text())) {
+            addPictureAnswers(answers, BOTTOM + (answersHeight - PICTURE_ANSWER_HEIGHT) / 2f);
+        } else {
+            float y = BOTTOM + (answersHeight + answers.size() * (ANSWER_HEIGHT + GAP) - GAP) / 2f - ANSWER_HEIGHT;
+            for (Dialog.Answer answer : answers) {
+                add(answerButton(answer, ANSWER_WIDTH, ANSWER_HEIGHT), MARGIN, y);
+                y -= ANSWER_HEIGHT + GAP;
+            }
         }
         Portrait player = new Portrait(resources, "teemo", Hud.AWAKE);
         add(player, WIDTH - MARGIN - Portrait.WIDTH, BOTTOM + (answersHeight - Portrait.HEIGHT) / 2f);
@@ -119,6 +125,15 @@ public final class DialogView extends Group {
 
         if (last != null) {
             addLast(last, sayY + Math.max(Portrait.HEIGHT, say.getHeight()) + GAP, thinking ? 1 : LAST_BRIGHTNESS);
+        }
+    }
+
+    private void addPictureAnswers(List<Dialog.Answer> answers, float y) {
+        float width = (ANSWER_WIDTH + GAP) / answers.size() - GAP;
+        float x = MARGIN;
+        for (Dialog.Answer answer : answers) {
+            add(answerButton(answer, width, PICTURE_ANSWER_HEIGHT), x, y);
+            x += width + GAP;
         }
     }
 
@@ -148,18 +163,18 @@ public final class DialogView extends Group {
         }
     }
 
-    private Group answerButton(Dialog.Answer answer) {
+    private Group answerButton(Dialog.Answer answer, float width, float height) {
         NinePatch patch = new NinePatch(resources.getUiNinePatch(UiImage.QUEST_BUTTON));
         patch.scale(Hud.SCALE, Hud.SCALE);
         Group button = new Group();
         button.setName("ANSWER " + answer.text());
-        button.setSize(ANSWER_WIDTH, ANSWER_HEIGHT);
+        button.setSize(width, height);
         Image background = new Image(new NinePatchDrawable(patch));
-        background.setSize(ANSWER_WIDTH, ANSWER_HEIGHT);
+        background.setSize(width, height);
         button.addActor(background);
-        DialogText text = new DialogText(resources, answer.text(), ANSWER_WIDTH - 2 * BORDER * Hud.SCALE);
-        text.setPosition(Math.round((ANSWER_WIDTH - text.getWidth()) / 2f),
-                Math.round((ANSWER_HEIGHT - text.getHeight()) / 2f + Hud.SCALE)); // the button's side is under its face
+        DialogText text = new DialogText(resources, answer.text(), width - 2 * BORDER * Hud.SCALE);
+        text.setPosition(Math.round((width - text.getWidth()) / 2f),
+                Math.round((height - text.getHeight()) / 2f + Hud.SCALE)); // the button's side is under its face
         button.addActor(text);
         button.addListener(new ClickListener() {
             @Override

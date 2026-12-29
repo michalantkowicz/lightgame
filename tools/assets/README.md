@@ -12,6 +12,7 @@ python3 tools/assets/swap_icon.py                      # once per UI pack copy: 
 python3 tools/assets/day_clock_arrows.py               # once per UI pack copy: the day clock's steepest arrows (see below)
 python3 tools/assets/dream_bubble.py                   # once per UI pack copy: the dream bubble (see below)
 python3 tools/assets/portraits.py                      # once per UI pack copy: the talking animals' faces (see below)
+python3 tools/assets/wave_hand.py                      # once per UI pack copy: the waving hand (see below)
 python3 tools/assets/quest_icons.py                    # once per UI pack copy: the quest row's red X and arrow (see below)
 python3 tools/assets/build_assets.py "tools/assets/Sprout Lands - Sprites - premium pack"   # first run
 python3 tools/assets/build_assets.py                  # same packs as last time
@@ -82,6 +83,10 @@ as `close_red` and `quest_arrow` (`UiImage.RED_CLOSE_ICON`, `QUEST_ARROW`; not c
 only. `portraits.py` draws a cow, a chicken and a chick, 32x32 each, in the way of Teemo's emotes. It saves
 `UI Sprites/Dialouge UI/Portraits.png` in the UI pack folder, which `ui.json` reads as `portraits/cow`,
 `portraits/chicken` and `portraits/chick` (`UiImage.COW_PORTRAIT`...; not committed either).
+
+**The waving hand**, the goodbye of the talks in pictures, isn't in the UI pack either (it has thumbs up and down).
+`wave_hand.py` draws it, 32x32, in the colours of the pack's thumbs. It saves `emojis/Wave hand.png` in the UI pack
+folder, which `ui.json` reads as `emojis/bye` (`UiImage.EMOJI_BYE`; not committed either).
 
 **The day clock's steepest arrows** (nearly straight up and down, 80°) aren't in the UI pack either: the arrows next to
 its weather frame go from about 50° up to 50° down. `day_clock_arrows.py` turns the pack's straight-right arrow up (and
@@ -209,8 +214,9 @@ it or ignored on purpose (others are listed as warnings).
     `name` itself when there's one row, else `name/row_00`... (or name them with `rows`, as in `pack.json`).
   Pieces are trimmed to their visible pixels; an animation's frames share one box, so they don't jump.
 - **fonts**: TTF fonts turned into libGDX bitmap fonts (`.fnt` + `.png`) at their pixel size: the smallest size with
-  sharp edges (8 or 9 px for the small ones, 18 for the 8x14 one); `size` forces one. Only ASCII: the pack's fonts
-  have nothing else (lower case letters are drawn as capitals). Glyphs are white, so labels can tint them. Scale them
+  sharp edges (8 or 9 px for the small ones, 18 for the 8x14 one); `size` forces one. The pack's fonts
+  are ASCII only (lower case letters are drawn as capitals); `"polish": true` adds the Polish letters, the pack's
+  letters with a mark (`POLISH_MARKS` in `build_assets.py`, drawn for the 7x7 font). Glyphs are white, so labels can tint them. Scale them
   by whole numbers to keep them sharp.
 - **ignore**: previews, examples, and sheets that only repeat single files kept as pieces (e.g. `Selectorst.png`).
 

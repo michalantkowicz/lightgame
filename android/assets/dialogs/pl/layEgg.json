@@ -1,0 +1,22 @@
+{
+  ask: {
+    say: "Ko ko! Poproszę pomidora! {tomato}"
+    answers: [
+      { text: "Dobrze!", next: agreed }
+      { text: "Nie teraz", next: refused }
+    ]
+  }
+  agreed: {
+    say: "Ko ko ko! Poczekam."
+    answers: [{ text: "Pa pa!" }]
+  }
+  refused: {
+    say: "Och. Wróć niedługo!"
+    answers: [{ text: "Pa pa!", refuse: true }]
+  }
+
+  thanks: {
+    say: "Mniam! Jajko dla ciebie. {egg}"
+    answers: [{ text: "Dziękuję!" }]
+  }
+}

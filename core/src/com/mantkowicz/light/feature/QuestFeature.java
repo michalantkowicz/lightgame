@@ -14,6 +14,7 @@ import com.mantkowicz.light.quest.Quest;
 import com.mantkowicz.light.quest.QuestJournal;
 import com.mantkowicz.light.quest.QuestRun;
 import com.mantkowicz.light.quest.Thing;
+import com.mantkowicz.light.resources.Language;
 import com.mantkowicz.light.resources.ResourcesService;
 import com.mantkowicz.light.ui.collect.ItemThrower;
 import com.mantkowicz.light.ui.hud.ActionButton;
@@ -109,8 +110,8 @@ public class QuestFeature implements PlayerFeature {
         if (run == null || run.getTalk() == null || DialogView.isOpen(hud) || takesItsGift(run.getOwner())) {
             return;
         }
-        DialogView.open(hud, resources, Dialog.of(run.getQuest().getName()), run.getTalk(),
-                run.getOwner().getPortrait(), refused -> {
+        DialogView.open(hud, resources, Dialog.of(run.getQuest().getName(), Language.getCurrent()),
+                run.getTalk(), run.getOwner().getPortrait(), refused -> {
                     journal.talked(refused);
                     if (!refused) {
                         restOnceDone(run.getOwner());
