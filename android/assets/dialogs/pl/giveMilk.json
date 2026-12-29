@@ -1,0 +1,29 @@
+{
+  ask: {
+    say: "Muu! Jestem taka głodna."
+    answers: [
+      { text: "Co zjesz?", next: pumpkin }
+      { text: "Pa!", next: refused }
+    ]
+  }
+  pumpkin: {
+    say: "Przyniesiesz mi dynię? {pumpkin}"
+    answers: [
+      { text: "Dobrze!", next: agreed }
+      { text: "Nie teraz", next: refused }
+    ]
+  }
+  agreed: {
+    say: "Dziękuję! Poczekam tutaj."
+    answers: [{ text: "Pa pa!" }]
+  }
+  refused: {
+    say: "Och. Wróć niedługo!"
+    answers: [{ text: "Pa pa!", refuse: true }]
+  }
+
+  thanks: {
+    say: "Mniam! Mam dla ciebie mleko. {milk}"
+    answers: [{ text: "Dziękuję!" }]
+  }
+}

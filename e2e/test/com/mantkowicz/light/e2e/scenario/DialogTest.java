@@ -1,5 +1,6 @@
 package com.mantkowicz.light.e2e.scenario;
 
+import com.badlogic.gdx.Gdx;
 import com.mantkowicz.light.e2e.Cell;
 import com.mantkowicz.light.e2e.GameDriver;
 import com.mantkowicz.light.e2e.GameDriver.Kind;
@@ -103,6 +104,34 @@ class DialogTest {
         assertEquals(rabbit, game.playerCell());
         assertEquals(List.of(), game.buttonAlphas("STROKE"), "no buttons over the cow meanwhile");
         assertFalse(game.crashed());
+    }
+
+    @Test
+    void theyTalkInTheLanguageChosenInTheSettings() {
+        assertEquals(List.of("Co zjesz?", "Pa!"), answersIn("pl"));
+        assertEquals(List.of(":yes:", ":no:"), answersIn("pictures"));
+        assertEquals("pictures", Gdx.app.getPreferences("lightgame").getString("language"),
+                "remembered for the next start");
+    }
+
+    /** What can be answered first in this language, chosen in a new game's settings. */
+    private static List<String> answersIn(String language) {
+        GameDriver game = GameDriver.start(MEADOW.write("dialog-meadow"));
+        game.pressGear();
+        game.seconds(3.1f);
+        game.release();
+        assertEquals("en", game.markedLanguage());
+        game.chooseLanguage(language);
+        game.frames(2);
+        assertEquals(language, game.markedLanguage());
+        game.closeSettings();
+        for (int frame = 0; frame < 40 * 60 && !game.buttonAlphas("QUEST").equals(List.of(1f)); frame++) {
+            game.frames(1);
+        }
+        game.clickButton("QUEST");
+        game.seconds(1);
+        assertFalse(game.crashed());
+        return game.answers();
     }
 
     private static GameDriver talking() {

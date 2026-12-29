@@ -1,0 +1,22 @@
+{
+  ask: {
+    say: ":pumpkin: :question:"
+    answers: [
+      { text: ":yes:", next: agreed }
+      { text: ":no:", next: refused }
+    ]
+  }
+  agreed: {
+    say: ":pumpkin: :heart:"
+    answers: [{ text: ":bye:" }]
+  }
+  refused: {
+    say: ":sad:"
+    answers: [{ text: ":bye:", refuse: true }]
+  }
+
+  thanks: {
+    say: ":heart: :milk:"
+    answers: [{ text: ":heart:" }]
+  }
+}

@@ -1591,3 +1591,16 @@ Stardew Valley's; the owner picked "bite, then catch the leap").
 - The quest's time stands still while it waits for a talk (`QuestRun.getTalk`), and its row over the backpack is hidden.
 - New faces for the cow, the chicken and the chick (`tools/assets/portraits.py`).
 - Tests: `DialogTest`, `DialogFilesTest`. The quests made for tests have no talks. No golden changed.
+
+## 2026‑12‑29, talks in Polish and in pictures (branch `dialog-languages`)
+
+- **The settings choose the language of the talks** (`resources.Language`): the British flag, the Polish flag, or a smile
+  for pictures only. Remembered on the device (libGDX `Preferences`, "lightgame"); until chosen, Polish on a Polish
+  device, else English. Only the talks: the hints ("play around!") and the settings' title stay English.
+- **Polish letters** in the game's font, drawn by `build_assets.py` on the pack's letters (`"polish": true` in `ui.json`);
+  one more pixel between a talk's lines, for the marks.
+- **Pictures only**: `:pumpkin: :question:` in a dialog file are the pack's emojis (`UiImage.emoji`); the answers stand next
+  to each other, higher (as in the mock-ups). The waving hand is drawn by `tools/assets/wave_hand.py`.
+- The settings window is over the buttons over animals and chests, which covered it (and would cover the flags).
+- Tests: `DialogTest` chooses the languages, `DialogFilesTest` checks every language. Tests keep preferences of their
+  own, in a temporary folder. No golden changed.

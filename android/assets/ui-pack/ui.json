@@ -1,6 +1,6 @@
 {
   "atlas": "ui.atlas",
-  "uiJsonSha1": "8c3e4d4e5c3c13786799446ac555cf475f4f8620",
+  "uiJsonSha1": "c8471c36b7bb1a3ecd8b3d2da41680d06b48c2e1",
   "images": {
     "backdrops_c1": {
       "frames": 1,
@@ -79,10 +79,46 @@
     "emojis/apple": {
       "frames": 1
     },
+    "emojis/bye": {
+      "frames": 1
+    },
+    "emojis/egg": {
+      "frames": 1
+    },
+    "emojis/flag_poland": {
+      "frames": 1
+    },
+    "emojis/flag_uk": {
+      "frames": 1
+    },
     "emojis/heart": {
       "frames": 1
     },
+    "emojis/milk": {
+      "frames": 1
+    },
+    "emojis/no": {
+      "frames": 1
+    },
+    "emojis/pumpkin": {
+      "frames": 1
+    },
+    "emojis/question": {
+      "frames": 1
+    },
+    "emojis/sad": {
+      "frames": 1
+    },
+    "emojis/smile": {
+      "frames": 1
+    },
     "emojis/sun": {
+      "frames": 1
+    },
+    "emojis/tomato": {
+      "frames": 1
+    },
+    "emojis/yes": {
       "frames": 1
     },
     "emojis/zzz": {
@@ -187,7 +223,13 @@
       ]
     },
     "inventory/slot_chosen": {
-      "frames": 1
+      "frames": 1,
+      "split": [
+        7,
+        7,
+        7,
+        9
+      ]
     },
     "inventory/slot_free": {
       "frames": 1

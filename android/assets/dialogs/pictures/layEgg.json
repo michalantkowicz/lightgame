@@ -1,0 +1,22 @@
+{
+  ask: {
+    say: ":tomato: :question:"
+    answers: [
+      { text: ":yes:", next: agreed }
+      { text: ":no:", next: refused }
+    ]
+  }
+  agreed: {
+    say: ":tomato: :heart:"
+    answers: [{ text: ":bye:" }]
+  }
+  refused: {
+    say: ":sad:"
+    answers: [{ text: ":bye:", refuse: true }]
+  }
+
+  thanks: {
+    say: ":heart: :egg:"
+    answers: [{ text: ":heart:" }]
+  }
+}

@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
+import com.mantkowicz.light.resources.Language;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -30,13 +31,10 @@ import java.util.Map;
  *   }
  * }
  * }</pre>
- * A {@link Thing}'s name in braces is drawn as its picture. A language has its own files, so its talks may go another
- * way than the others' (e.g. shorter ones in pictures).
+ * A {@link Thing}'s name in braces is drawn as its picture, an emoji's between colons ({@code :heart:}) as that emoji.
+ * A {@link Language} has its own files, so its talks may go another way than the others' (e.g. shorter ones in pictures).
  */
 public final class Dialog {
-    /** The only language so far. */
-    private static final String LANGUAGE = "en";
-
     /** What the animal says, and what the player can answer. */
     public record Line(String say, List<Answer> answers) {
     }
@@ -64,8 +62,8 @@ public final class Dialog {
     }
 
     /** What is said in the quest with this name. */
-    public static Dialog of(String quest) {
-        return new Dialog(Gdx.files.internal("dialogs/" + LANGUAGE + "/" + quest + ".json"));
+    public static Dialog of(String quest, Language language) {
+        return new Dialog(Gdx.files.internal("dialogs/" + language.getFolder() + "/" + quest + ".json"));
     }
 
     /**

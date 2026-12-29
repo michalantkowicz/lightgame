@@ -96,6 +96,20 @@ public enum UiImage {
     COW_PORTRAIT("portraits/cow"),
     CHICKEN_PORTRAIT("portraits/chicken"),
     CHICK_PORTRAIT("portraits/chick"),
+    /** The words of the talks in pictures ({@link #emoji}; the waving hand drawn by tools/assets/wave_hand.py). */
+    EMOJI_QUESTION("emojis/question"),
+    EMOJI_YES("emojis/yes"),
+    EMOJI_NO("emojis/no"),
+    EMOJI_BYE("emojis/bye"),
+    EMOJI_SAD("emojis/sad"),
+    EMOJI_SMILE("emojis/smile"),
+    EMOJI_PUMPKIN("emojis/pumpkin"),
+    EMOJI_MILK("emojis/milk"),
+    EMOJI_TOMATO("emojis/tomato"),
+    EMOJI_EGG("emojis/egg"),
+    /** The languages in the settings. */
+    FLAG_UK("emojis/flag_uk"),
+    FLAG_POLAND("emojis/flag_poland"),
     ARROW_LEFT_ICON("icons/arrow_left"),
     CHICKEN_FACE("emojis/250"),
     CHICK_FACE("emojis/252"),
@@ -162,5 +176,19 @@ public enum UiImage {
      */
     public String getPiece() {
         return piece;
+    }
+
+    /**
+     * The emoji called so in tools/assets/ui.json, e.g. "heart".
+     *
+     * @throws IllegalArgumentException when none listed here is
+     */
+    public static UiImage emoji(String name) {
+        for (UiImage image : values()) {
+            if (image.piece.equals("emojis/" + name)) {
+                return image;
+            }
+        }
+        throw new IllegalArgumentException("No emoji is called '" + name + "'");
     }
 }

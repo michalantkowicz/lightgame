@@ -81,13 +81,16 @@
     {"file": "UI Sprites/ALL UI ASSETS on one sheet.png", "name": "bar", "frame": [16, 16], "offset": [144, 240],
      "columns": 2, "rowCount": 2, "names": {"0": "empty", "1": "full", "2": "full_pink"}},
 
-    {"file": "emojis/Emoji spritesheet.png", "name": "emojis", "frame": [32, 32], "names": {"312": "sun", "160": "apple", "92": "heart", "89": "zzz"}},
+    {"file": "emojis/Emoji spritesheet.png", "name": "emojis", "frame": [32, 32], "names": {"312": "sun", "160": "apple", "92": "heart", "89": "zzz",
+     "0": "smile", "9": "sad", "86": "question", "110": "yes", "114": "no", "167": "tomato", "172": "pumpkin", "254": "egg", "284": "milk",
+     "390": "flag_uk", "423": "flag_poland"}},
+    {"file": "emojis/Wave hand.png", "name": "emojis/bye"},
     {"file": "emojis/tiny emotes.png", "name": "tiny_emotes", "frame": [16, 16],
      "names": {"1": "happy", "2": "neutral", "4": "sad"}},
     {"file": "emojis/speech_bubble_*.png", "prefix": "", "frame": [64, 64], "animation": {"duration": 80, "playMode": "NORMAL"}},
     {"file": "emojis/emoji style ui/Inventory_Spritesheet.png", "name": "inventory", "pieces": "auto",
      "names": {"32": "slot", "33": "slot_pressed", "34": "slot_chosen", "39": "slot_free"},
-     "split": {"slot": [7, 7, 7, 9]}},
+     "split": {"slot": [7, 7, 7, 9], "slot_chosen": [7, 7, 7, 9]}},
     {"file": "emojis/emoji style ui/Inventory_Blocks_Spritesheet.png", "name": "inventory_blocks", "pieces": "auto"},
     {"file": "emojis/emoji style ui/Inventory_Herat_Spritesheet.png", "name": "inventory_hearts", "pieces": "auto"},
     {"file": "emojis/emoji style ui/Inventory_Light_Herat_Spritesheet.png", "name": "inventory_hearts_light", "pieces": "auto"},
@@ -110,7 +113,7 @@
     {"file": "fonts/Font files TTF/pixelFont-1-5x4-sproutLands.ttf", "name": "pixel_5x4"},
     {"file": "fonts/Font files TTF/pixelFont-2-5x5-sproutLands.ttf", "name": "pixel_5x5"},
     {"file": "fonts/Font files TTF/pixelFont-3-7x5-sproutLands.ttf", "name": "pixel_7x5"},
-    {"file": "fonts/Font files TTF/pixelFont-4-7x7-sproutLands.ttf", "name": "pixel_7x7"},
+    {"file": "fonts/Font files TTF/pixelFont-4-7x7-sproutLands.ttf", "name": "pixel_7x7", "polish": true},
     {"file": "fonts/Font files TTF/pixelFont-7-8x14-sproutLands.ttf", "name": "pixel_8x14"}
   ],
 
