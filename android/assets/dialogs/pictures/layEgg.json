@@ -1,5 +1,8 @@
 {
+  help: ":tomato: :heart: :chicken:"
+
   ask: {
+    reaction: surprised
     say: ":tomato: :question:"
     answers: [
       { text: ":yes:", next: agreed }
@@ -16,6 +19,7 @@
   }
 
   thanks: {
+    reaction: love
     say: ":heart: :egg:"
     answers: [{ text: ":heart:" }]
   }

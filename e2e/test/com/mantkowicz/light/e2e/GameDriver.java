@@ -1253,6 +1253,36 @@ public final class GameDriver {
         tap(uiScreenPosition(uiActorNamed("ANSWER " + text)));
     }
 
+    /** What the player's face does in the talk over and over, e.g. "TEEMO_SURPRISED", or "idle". */
+    public String reactionInTalk() {
+        for (Actor actor : uiActors()) {
+            if (actor instanceof Portrait face && face.getPictureName().equals("teemo")
+                    && face.firstAscendant(DialogView.class) != null) {
+                return face.getReaction() == null ? "idle" : face.getReaction().name();
+            }
+        }
+        throw new IllegalStateException("Nobody talks");
+    }
+
+    /** Short taps on both faces and on what the animal says. */
+    public void tapFacesAndBubbleOfTheTalk() {
+        List<Actor> pieces = new ArrayList<>();
+        for (Actor actor : uiActors()) {
+            boolean inTalk = actor.firstAscendant(DialogView.class) != null;
+            boolean inAnswer = false;
+            for (Actor parent = actor.getParent(); parent != null; parent = parent.getParent()) {
+                inAnswer |= parent.getName() != null && parent.getName().startsWith("ANSWER ");
+            }
+            if (inTalk && !inAnswer && (actor instanceof Portrait || actor instanceof Label)) {
+                pieces.add(actor);
+            }
+        }
+        for (Actor piece : pieces) {
+            tap(uiScreenPosition(piece));
+            frames(30);
+        }
+    }
+
     /** The quest the animal offers (its bubble), e.g. "giveMilk", or "none". */
     public String questOffered(Kind kind) {
         Quest offered = ((FarmAnimal) actor(kind)).getQuests().getOffered();

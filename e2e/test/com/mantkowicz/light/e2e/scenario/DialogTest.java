@@ -12,6 +12,9 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -103,6 +106,75 @@ class DialogTest {
         assertTrue(game.isTalking());
         assertEquals(rabbit, game.playerCell());
         assertEquals(List.of(), game.buttonAlphas("STROKE"), "no buttons over the cow meanwhile");
+        assertFalse(game.crashed());
+    }
+
+    @Test
+    void theRabbitReactsUntilThePlayerAnswers() {
+        GameDriver game = talking();
+        assertEquals("TEEMO_SURPRISED", game.reactionInTalk());
+        game.seconds(20);
+        assertEquals("TEEMO_SURPRISED", game.reactionInTalk(), "over and over");
+        game.answer("What food?");
+        game.frames(10);
+        assertEquals("idle", game.reactionInTalk(), "answered");
+        game.seconds(1.5f);
+        assertEquals("idle", game.reactionInTalk(), "a line without a reaction");
+        assertFalse(game.crashed());
+    }
+
+    @Test
+    void theFaceTappedSaysTheQuestsHelpElseATip() {
+        GameDriver game = GameDriver.start(MEADOW.write("dialog-meadow"));
+        String help = "Find a pumpkin {pumpkin} and give it to the cow.";
+        String last = "";
+        for (int tap = 0; tap < 10; tap++) {
+            game.tapFace();
+            game.frames(2);
+            assertNotNull(game.faceSays());
+            assertNotEquals(last, game.faceSays(), "not the same tip twice in a row");
+            assertNotEquals(help, game.faceSays());
+            last = game.faceSays();
+        }
+        game.seconds(23);
+        assertNull(game.faceSays(), "gone by itself");
+        game.clickButton("QUEST");
+        game.seconds(1);
+        answer(game, "What food?");
+        answer(game, "Okay!");
+        game.answer("Bye bye!");
+        game.frames(2);
+        game.waitForQuestIntro();
+        game.tapFace();
+        game.frames(2);
+        assertEquals(help, game.faceSays());
+        game.seconds(4);
+        assertEquals(help, game.faceSays(), "long enough to read it");
+        assertFalse(game.crashed());
+    }
+
+    /** Bug: a tap on a face or on the animal's bubble walked the rabbit to the tile under it. */
+    @Test
+    void tapsOnTheFacesAndTheBubbleStayInTheTalk() {
+        GameDriver game = GameDriver.start(TestMap.of(
+                "~~~~~~~~~~~",
+                "~....K....~",
+                "~....P....~",
+                "~.........~",
+                "~.........~",
+                "~.........~",
+                "~.........~",
+                "~.........~",
+                "~.........~",
+                "~~~~~~~~~~~").with('K', "COW", Map.of("quests", "giveMilk")).write("dialog-field"));
+        game.seconds(23);
+        Cell rabbit = game.playerCell();
+        game.clickButton("QUEST");
+        game.seconds(1);
+        game.tapFacesAndBubbleOfTheTalk();
+        game.seconds(1);
+        assertEquals(rabbit, game.playerCell());
+        assertEquals(List.of("What food?", "Bye!"), game.answers());
         assertFalse(game.crashed());
     }
 

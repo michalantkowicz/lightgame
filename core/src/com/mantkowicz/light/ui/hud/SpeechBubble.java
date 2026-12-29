@@ -6,11 +6,9 @@ import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.mantkowicz.light.resources.ResourcesService;
 import com.mantkowicz.light.resources.UiImage;
-import com.mantkowicz.light.ui.UiStyle;
 
 import static com.badlogic.gdx.scenes.scene2d.actions.Actions.delay;
 import static com.badlogic.gdx.scenes.scene2d.actions.Actions.fadeOut;
@@ -18,7 +16,7 @@ import static com.badlogic.gdx.scenes.scene2d.actions.Actions.sequence;
 import static com.mantkowicz.light.resources.ResourcesService.UI_SCALE;
 
 /**
- * A short line of text, with or without a picture after it ("find" and a carrot), in a box with a small pointer at the
+ * A short text ({@link DialogText}), with or without a picture after it ("find" and a carrot), in a box with a small pointer at the
  * middle of its bottom, e.g. over the HUD's face. It goes
  * away by itself after a few seconds; its parent places it (the pointer's tip is its bottom middle).
  * <p>
@@ -41,7 +39,10 @@ public class SpeechBubble extends Group {
     /** Between the text and the picture after it, in pack pixels. */
     private static final int PICTURE_GAP = 3;
 
-    private final Label label;
+    /** The text goes on in the next line when it is wider than this. */
+    private static final float MAX_TEXT_WIDTH = 540;
+
+    private final String text;
 
     public SpeechBubble(ResourcesService resources, String text) {
         this(resources, text, null);
@@ -70,12 +71,13 @@ public class SpeechBubble extends Group {
                 part(box, right, bottom, RIGHT, BOTTOM));
         patch.scale(UI_SCALE, UI_SCALE);
 
-        label = new Label(text, new Label.LabelStyle(resources.getFont(), UiStyle.TEXT));
+        this.text = text;
+        DialogText label = new DialogText(resources, text, MAX_TEXT_WIDTH, UI_SCALE);
         float pictureWidth = picture == null ? 0 : (PICTURE_GAP + picture.getRegionWidth()) * UI_SCALE;
         float pictureHeight = picture == null ? 0 : picture.getRegionHeight() * UI_SCALE;
-        float contentWidth = label.getPrefWidth() + pictureWidth;
+        float contentWidth = label.getWidth() + pictureWidth;
         float width = snap(contentWidth + (PAD_X + PAD_X + RIGHT - LEFT) * UI_SCALE);
-        float height = snap(Math.max(label.getPrefHeight(), pictureHeight) + 2 * PAD_Y * UI_SCALE);
+        float height = snap(Math.max(label.getHeight(), pictureHeight) + 2 * PAD_Y * UI_SCALE);
         float below = (POINTER_Y + POINTER_HEIGHT - BOX_HEIGHT) * UI_SCALE; // how far the pointer reaches under the box
 
         Image body = new Image(new NinePatchDrawable(patch));
@@ -88,7 +90,7 @@ public class SpeechBubble extends Group {
         // the text in the middle of the box's face (its right border is wider: the box's side)
         float face = width - (RIGHT - LEFT) * UI_SCALE;
         label.setPosition(Math.round((face - contentWidth) / 2f),
-                below + Math.round((height - label.getPrefHeight()) / 2f));
+                below + Math.round((height - label.getHeight()) / 2f));
         addActor(label);
         if (picture != null) {
             Image shown = new Image(picture);
@@ -112,6 +114,6 @@ public class SpeechBubble extends Group {
     }
 
     public String getText() {
-        return label.getText().toString();
+        return text;
     }
 }

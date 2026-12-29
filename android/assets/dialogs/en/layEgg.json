@@ -1,5 +1,8 @@
 {
+  help: "Find a tomato {tomato} and give it to the chicken."
+
   ask: {
+    reaction: surprised
     say: "Cluck! A tomato, please! {tomato}"
     answers: [
       { text: "Okay!", next: agreed }
@@ -16,6 +19,7 @@
   }
 
   thanks: {
+    reaction: love
     say: "Yummy! An egg for you. {egg}"
     answers: [{ text: "Thank you!" }]
   }

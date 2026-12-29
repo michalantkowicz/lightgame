@@ -1604,3 +1604,16 @@ Stardew Valley's; the owner picked "bite, then catch the leap").
 - The settings window is over the buttons over animals and chests, which covered it (and would cover the flags).
 - Tests: `DialogTest` chooses the languages, `DialogFilesTest` checks every language. Tests keep preferences of their
   own, in a temporary folder. No golden changed.
+
+## 2026‑12‑29, reactions in talks, help and tips (branch `reactions-and-help`)
+
+- **The rabbit reacts to what the animal says**: a line's optional `reaction` in the dialog files ("surprised", "love"...:
+  the `TEEMO_` animations of `UiImage`) plays over and over until the player answers; without it the face idles as before.
+  New faces from the pack: surprised (cut from its waking up), love, angry.
+- **The face tapped says what to do** (`quest.Advice`), besides its gesture: the optional `help` at the beginning of the
+  quest's dialog file while the quest goes on, else a tip about the game, at random, from `dialogs/<language>/tips.json`.
+  It stays 0.1 s a letter, at least 2.5 s. The tool button's hint ("play around!", "find") is as it was.
+- The bubble over the face (`SpeechBubble`) wraps long texts and shows pictures in them, as the talks do (`DialogText`).
+- Bug (found by the owner): a tap on a face or a bubble in a talk walked the rabbit to the tile under it; now every tap
+  stays in the talk.
+- Tests: `DialogTest`, `DialogFilesTest` (every help and tip can be shown). No golden changed.

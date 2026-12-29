@@ -1,5 +1,8 @@
 {
+  help: "Znajdź dynię {pumpkin} i daj ją krowie."
+
   ask: {
+    reaction: surprised
     say: "Muu! Jestem taka głodna."
     answers: [
       { text: "Co zjesz?", next: pumpkin }
@@ -23,6 +26,7 @@
   }
 
   thanks: {
+    reaction: love
     say: "Mniam! Mam dla ciebie mleko. {milk}"
     answers: [{ text: "Dziękuję!" }]
   }
