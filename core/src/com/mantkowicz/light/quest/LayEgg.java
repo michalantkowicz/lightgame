@@ -24,9 +24,9 @@ public class LayEgg extends Quest {
 
     @Override
     protected void run() {
-        dialog("A tomato, please!");
+        dialog("ask");
         waitFor(CropType.TOMATO);
-        dialog("Thank you! An egg for you.");
+        dialog("thanks");
         give(ProduceType.EGG);
     }
 }

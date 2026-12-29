@@ -22,17 +22,17 @@ import java.util.List;
  *     }
  *
  *     protected void run() {
- *         dialog("A carrot, please!");
+ *         dialog("ask");
  *         waitFor(CropType.CARROT);
- *         dialog("Thank you! Here is some milk.");
+ *         dialog("thanks");
  *         give(ProduceType.MILK);
  *     }
  * }
  * }</pre>
  * Starting it: the animal shows a bubble with the quest's picture ({@link #getIcon}, the first thing it waits for);
- * the player, next to it, taps the button with the same picture. Then it goes step by step: a dialog (not shown yet:
- * passed by), waiting until the player gives it what it waits for, giving something back (it lands next to the
- * animal). It runs out after {@link #getTimeLimit} seconds; the player can cancel it. One quest at a time goes on in
+ * the player, next to it, taps the button with the same picture. Then it goes step by step: a dialog (its texts are in
+ * the quest's file, {@link Dialog}; the player may refuse there, and the quest ends), waiting until the player gives it
+ * what it waits for, giving something back (it lands next to the animal). It runs out after {@link #getTimeLimit} seconds; the player can cancel it. One quest at a time goes on in
  * the whole game, and an animal offers one quest at a time.
  */
 public abstract class Quest {
@@ -80,9 +80,9 @@ public abstract class Quest {
         return given;
     }
 
-    /** The animal says this (not shown yet: dialogs come later). */
-    protected final void dialog(String text) {
-        steps.add(new QuestStep.Dialog(text));
+    /** They talk, beginning with this line of the quest's {@link Dialog}, e.g. "ask". */
+    protected final void dialog(String line) {
+        steps.add(new QuestStep.Talk(line));
     }
 
     /** It waits until the player gives it a crop of this type. */

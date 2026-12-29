@@ -92,6 +92,10 @@ public enum UiImage {
     QUEST_BUTTON("square_buttons_26x19/brown"),
     /** The small beige round button with the quest's X. */
     SMALL_BEIGE_BUTTON("round_buttons_small/beige"),
+    /** The faces of the animals that talk, in the dialogs (drawn by tools/assets/portraits.py: the pack has Teemo only). */
+    COW_PORTRAIT("portraits/cow"),
+    CHICKEN_PORTRAIT("portraits/chicken"),
+    CHICK_PORTRAIT("portraits/chick"),
     ARROW_LEFT_ICON("icons/arrow_left"),
     CHICKEN_FACE("emojis/250"),
     CHICK_FACE("emojis/252"),

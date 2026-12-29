@@ -1,0 +1,22 @@
+{
+  ask: {
+    say: "Cluck! A tomato, please! {tomato}"
+    answers: [
+      { text: "Okay!", next: agreed }
+      { text: "Not now", next: refused }
+    ]
+  }
+  agreed: {
+    say: "Cluck cluck! I will wait."
+    answers: [{ text: "Bye bye!" }]
+  }
+  refused: {
+    say: "Oh. Come back soon!"
+    answers: [{ text: "Bye bye!", refuse: true }]
+  }
+
+  thanks: {
+    say: "Yummy! An egg for you. {egg}"
+    answers: [{ text: "Thank you!" }]
+  }
+}

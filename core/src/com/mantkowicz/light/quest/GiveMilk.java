@@ -24,9 +24,9 @@ public class GiveMilk extends Quest {
 
     @Override
     protected void run() {
-        dialog("Could you bring me a pumpkin?");
+        dialog("ask");
         waitFor(CropType.PUMPKIN);
-        dialog("Thank you! Here is some milk.");
+        dialog("thanks");
         give(ProduceType.MILK);
     }
 }

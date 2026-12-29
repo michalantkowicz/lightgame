@@ -18,14 +18,17 @@ public class CreatureQuests {
     private final List<Quest> quests;
     /** The animal's face on the quest panel, e.g. a cow's. */
     private final UiImage icon;
+    /** The animal's face in the dialogs. */
+    private final UiImage portrait;
     private Quest offered;
     private float sinceCheck;
     /** Where it begins asking next time: after the quest it offered last. */
     private int next;
 
-    public CreatureQuests(List<Quest> quests, UiImage icon) {
+    public CreatureQuests(List<Quest> quests, UiImage icon, UiImage portrait) {
         this.quests = new ArrayList<>(quests);
         this.icon = icon;
+        this.portrait = portrait;
     }
 
     /** Time passes: now and then it asks its quests whether one should start (see the class). */
@@ -62,6 +65,10 @@ public class CreatureQuests {
 
     public UiImage getIcon() {
         return icon;
+    }
+
+    public UiImage getPortrait() {
+        return portrait;
     }
 
     public List<Quest> getQuests() {

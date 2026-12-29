@@ -90,6 +90,7 @@ import com.mantkowicz.light.ui.fishing.BitePrompt;
 import com.mantkowicz.light.ui.fishing.RhythmGame;
 import com.mantkowicz.light.ui.fishing.RhythmRound;
 import com.mantkowicz.light.ui.hud.ActionButton;
+import com.mantkowicz.light.ui.hud.DialogView;
 import com.mantkowicz.light.ui.hud.Hud;
 import com.mantkowicz.light.ui.hud.Portrait;
 import com.mantkowicz.light.ui.hud.QuestPanel;
@@ -1194,9 +1195,7 @@ public final class GameDriver {
 
             @Override
             protected void run() {
-                dialog("Could you bring me this?");
                 waitFor(crop);
-                dialog("Thank you!");
                 give(produce);
             }
 
@@ -1205,6 +1204,32 @@ public final class GameDriver {
                 return timeLimit;
             }
         });
+    }
+
+    /** Do an animal and the player talk now (the HUD is hidden meanwhile)? */
+    public boolean isTalking() {
+        Hud hud = screenField("hud");
+        boolean talking = uiActors().stream().anyMatch(DialogView.class::isInstance);
+        if (talking == hud.isVisible()) {
+            throw new IllegalStateException("The HUD and a talk are shown together, or neither is");
+        }
+        return talking;
+    }
+
+    /** The answers the player can choose from in the talk, from the top. */
+    public List<String> answers() {
+        List<String> answers = new ArrayList<>();
+        for (Actor actor : uiActors()) {
+            if (actor.getName() != null && actor.getName().startsWith("ANSWER ")) {
+                answers.add(actor.getName().substring("ANSWER ".length()));
+            }
+        }
+        return answers;
+    }
+
+    /** Short tap on an answer in the talk. */
+    public void answer(String text) {
+        tap(uiScreenPosition(uiActorNamed("ANSWER " + text)));
     }
 
     /** The quest the animal offers (its bubble), e.g. "giveMilk", or "none". */

@@ -3,7 +3,8 @@ package com.mantkowicz.light.quest;
 import java.util.ArrayList;
 import java.util.List;
 
-/** A quest going on: where it is in its steps, what it waits for now, how much time is left. */
+/** A quest going on: where it is in its steps, what it waits for now (a thing or a talk), how much time
+ * is left (it stands still for a talk). */
 public class QuestRun {
     private final Quest quest;
     private final CreatureQuests owner;
@@ -12,6 +13,7 @@ public class QuestRun {
     private float timeLeft;
     private int next;
     private Thing waitingFor;
+    private String talk;
     /** What it gave since asked last ({@link #takeRewards}). */
     private final List<Thing> rewards = new ArrayList<>();
 
@@ -24,13 +26,18 @@ public class QuestRun {
         advance();
     }
 
-    /** On to the next thing to wait for: dialogs passed by (not shown yet), what it gives collected. */
-    private void advance() {
+    /** On to the next thing to wait for or talk about, what it gives collected. */
+    void advance() {
         waitingFor = null;
+        talk = null;
         while (next < steps.size()) {
             QuestStep step = steps.get(next++);
             if (step instanceof QuestStep.WaitFor waitFor) {
                 waitingFor = waitFor.getThing();
+                return;
+            }
+            if (step instanceof QuestStep.Talk next) {
+                talk = next.getLine();
                 return;
             }
             if (step instanceof QuestStep.Give give) {
@@ -39,17 +46,14 @@ public class QuestRun {
         }
     }
 
-    /** The player gave it what it waited for: on to the next step. */
-    void delivered() {
-        advance();
-    }
-
     void tick(float delta) {
-        timeLeft = Math.max(0, timeLeft - delta);
+        if (talk == null) {
+            timeLeft = Math.max(0, timeLeft - delta);
+        }
     }
 
     boolean isFinished() {
-        return waitingFor == null;
+        return waitingFor == null && talk == null;
     }
 
     List<Thing> takeRewards() {
@@ -67,7 +71,12 @@ public class QuestRun {
         return owner;
     }
 
-    /** What it waits for now, or null once done. */
+    /** The line of the quest's {@link Dialog} the talk it waits for begins with, or null. */
+    public String getTalk() {
+        return talk;
+    }
+
+    /** What it waits for now, or null (once done, or while it waits for a talk). */
     public Thing getWaitingFor() {
         return waitingFor;
     }

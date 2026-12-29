@@ -1,20 +1,20 @@
 package com.mantkowicz.light.quest;
 
-/** One step of a quest's {@link Quest#run()}: a dialog, waiting for something, giving something. */
+/** One step of a quest's {@link Quest#run()}: a talk, waiting for something, giving something. */
 public abstract class QuestStep {
     private QuestStep() {
     }
 
-    /** The animal says something. Not shown yet: dialogs come later; for now it is passed by. */
-    public static final class Dialog extends QuestStep {
-        private final String text;
+    /** The animal and the player talk, beginning with this line of the quest's {@link Dialog}. */
+    public static final class Talk extends QuestStep {
+        private final String line;
 
-        Dialog(String text) {
-            this.text = text;
+        Talk(String line) {
+            this.line = line;
         }
 
-        public String getText() {
-            return text;
+        public String getLine() {
+            return line;
         }
     }
 

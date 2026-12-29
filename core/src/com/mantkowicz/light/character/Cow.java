@@ -37,7 +37,7 @@ public class Cow extends FarmAnimal implements Sheltered {
 
     public Cow(GameContext context, CropType favourite) {
         super(COW, context, Sprite.COW_BROWN, "A brown cow. It looks calm and likes a treat.", favourite,
-                UiImage.COW_FACE);
+                UiImage.COW_FACE, UiImage.COW_PORTRAIT);
         trip = new BedtimeTrip(this, context.getBoardService(), SECONDS_PER_TILE, false);
         stateMachine.changeState(CowState.STANDING);
         startLiving();

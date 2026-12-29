@@ -80,8 +80,8 @@ public class CreatureFeature implements PlayerFeature {
     @Override
     public void run(float delta) {
         heartOnceTheHandIsGone();
-        if (giving.isOn()) {
-            return; // its buttons have gone while something is given
+        if (giving.hidesButtons()) {
+            return; // its buttons have gone while something is given or they talk
         }
         List<Creature> near = CreatureButtons.nextTo(player, context.getBoardService());
         Creature feeding = creatureToFeed(near);

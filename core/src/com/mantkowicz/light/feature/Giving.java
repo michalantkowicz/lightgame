@@ -10,6 +10,7 @@ import com.mantkowicz.light.actor.Creature;
 import com.mantkowicz.light.actor.Item;
 import com.mantkowicz.light.character.Player;
 import com.mantkowicz.light.context.GameContext;
+import com.mantkowicz.light.ui.hud.DialogView;
 import com.mantkowicz.light.ui.hud.Hud;
 
 import java.util.function.Consumer;
@@ -64,6 +65,11 @@ public class Giving implements PlayerFeature {
     /** Is something being given right now? */
     public boolean isOn() {
         return to != null;
+    }
+
+    /** Do the buttons over creatures stay away: something is given, or an animal and the player talk? */
+    boolean hidesButtons() {
+        return isOn() || DialogView.isOpen(hud);
     }
 
     /**

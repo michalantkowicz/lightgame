@@ -67,10 +67,7 @@ public class QuestJournal {
             return false;
         }
         active = new QuestRun(owner.takeOffered(), owner);
-        collectRewards();
-        if (active.isFinished()) {
-            end(true);
-        }
+        settle();
         return true;
     }
 
@@ -91,11 +88,25 @@ public class QuestJournal {
      * the slot and no longer wanted jumps out.
      */
     public void delivered() {
-        active.delivered();
+        active.advance();
+        settle();
+    }
+
+    /** The talk the quest waited for is over: on to the next step, or the end (as if cancelled) when the player refused. */
+    public void talked(boolean refused) {
+        if (refused) {
+            end(false);
+        } else {
+            active.advance();
+            settle();
+        }
+    }
+
+    private void settle() {
         collectRewards();
         if (active.isFinished()) {
             end(true);
-        } else if (slot != null && !active.getWaitingFor().matches(slot)) {
+        } else if (slot != null && active.getWaitingFor() != null && !active.getWaitingFor().matches(slot)) {
             ejected.add(slot);
             slot = null;
         }

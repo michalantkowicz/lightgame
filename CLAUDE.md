@@ -77,7 +77,9 @@ design, change the rule on purpose in its own PR.
   is created.
 - **Quests** (`quest`, Characters layer): a `Quest` subclass with `shouldStart(QuestWorld)` and `run()` (a script:
   `dialog`, `waitFor(crop)`, `give(produce)`), registered by name in `QuestBook`, given to an animal by Tiled's `quests`
-  (comma-separated); they go through doors in `FarmAnimal.Shared`. One `QuestJournal` for the game (`GameScreen`):
+  (comma-separated); its texts are in `android/assets/dialogs/en/<quest>.json` (`quest.Dialog`: the animal's lines by
+  name, one or two answers each, `next`, `refuse`), shown instead of the HUD by `ui.hud.DialogView`; the quest's time
+  stands still meanwhile. The quests go through doors in `FarmAnimal.Shared`. One `QuestJournal` for the game (`GameScreen`):
   one quest at a time, its slot, its time. Offered: a bubble over the animal and a `QUEST` button next to it
   (`QuestFeature`); going on: a `DELIVER` button, and a row over the backpack, `ui.hud.QuestPanel` (shown first in the
   middle of the screen, `QuestIntro`) (a brown button with

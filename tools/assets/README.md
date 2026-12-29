@@ -11,6 +11,7 @@ python3 tools/assets/hand_pointer.py                   # once per UI pack copy: 
 python3 tools/assets/swap_icon.py                      # once per UI pack copy: the swap icon (see below)
 python3 tools/assets/day_clock_arrows.py               # once per UI pack copy: the day clock's steepest arrows (see below)
 python3 tools/assets/dream_bubble.py                   # once per UI pack copy: the dream bubble (see below)
+python3 tools/assets/portraits.py                      # once per UI pack copy: the talking animals' faces (see below)
 python3 tools/assets/quest_icons.py                    # once per UI pack copy: the quest row's red X and arrow (see below)
 python3 tools/assets/build_assets.py "tools/assets/Sprout Lands - Sprites - premium pack"   # first run
 python3 tools/assets/build_assets.py                  # same packs as last time
@@ -76,6 +77,11 @@ and brown, and its arrows have a gap between shaft and head. `quest_icons.py` re
 with a dark red outline, and draws an arrow to the right in one piece, white with the pack's beige outline. It saves
 `UI Sprites/Icons/Red close.png` and `UI Sprites/Icons/Quest arrow.png` in the UI pack folder, which `ui.json` reads
 as `close_red` and `quest_arrow` (`UiImage.RED_CLOSE_ICON`, `QUEST_ARROW`; not committed either).
+
+**The faces of the animals that talk** (`ui.hud.DialogView`) aren't in the UI pack either, which has portraits of Teemo
+only. `portraits.py` draws a cow, a chicken and a chick, 32x32 each, in the way of Teemo's emotes. It saves
+`UI Sprites/Dialouge UI/Portraits.png` in the UI pack folder, which `ui.json` reads as `portraits/cow`,
+`portraits/chicken` and `portraits/chick` (`UiImage.COW_PORTRAIT`...; not committed either).
 
 **The day clock's steepest arrows** (nearly straight up and down, 80°) aren't in the UI pack either: the arrows next to
 its weather frame go from about 50° up to 50° down. `day_clock_arrows.py` turns the pack's straight-right arrow up (and

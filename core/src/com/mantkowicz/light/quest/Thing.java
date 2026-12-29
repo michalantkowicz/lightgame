@@ -34,6 +34,21 @@ public final class Thing {
                 item -> item instanceof Produce produce && produce.getType() == type);
     }
 
+    /** The thing called so, e.g. "pumpkin" or "milk". */
+    public static Thing named(String name) {
+        for (CropType type : CropType.values()) {
+            if (type.getName().equals(name)) {
+                return crop(type);
+            }
+        }
+        for (ProduceType type : ProduceType.values()) {
+            if (type.getName().equals(name)) {
+                return produce(type);
+            }
+        }
+        throw new IllegalArgumentException("Nothing is called '" + name + "'");
+    }
+
     /** A new item of this kind (what is given, or a picture of what is waited for). */
     public Item create(ResourcesService resources) {
         return maker.apply(resources);

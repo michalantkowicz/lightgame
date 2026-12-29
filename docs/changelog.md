@@ -1576,3 +1576,18 @@ Stardew Valley's; the owner picked "bite, then catch the leap").
   below everyone; in front of what stands on the tile, and as wide as an animal's picture (the cow hid it). Only from 2 tiles away on (owner; 4 was too many), so it doesn't flash; it fades out when the rabbit is there (next to it
   for a chest or an animal, tapped too) or is sent elsewhere, or the animal goes through a door; it moves
   with the animal. Tests: `ChosenTileTest`.
+
+## 2026‑12‑29, talks in quests (branch `quest-dialogs`)
+
+- **An animal and the rabbit talk** when a quest starts and when its thing was given and eaten (owner's choice of eight
+  mock-ups: "Messenger"): `ui.hud.DialogView`, described in `docs/hud-design.md`. The player can refuse; the quest then
+  ends as if cancelled and is offered again as its `shouldStart` allows. What a quest gives comes after the thanks.
+- **The texts are data**: `android/assets/dialogs/en/<quest>.json`, read by `quest.Dialog`; a quest's `dialog("ask")`
+  names the line a talk begins with. JSON, not YAML: libGDX reads it, and its reader takes it without quotes round the
+  names, without commas and with `//` comments. A folder per language, so a language may have talks of its own (pictures
+  need shorter ones). English only for now (owner): no language setting yet.
+- At most two answers (owner), checked by `DialogFilesTest`, not by the code; it also checks that every way through
+  every talk ends, that the font has every letter and that the pictures exist.
+- The quest's time stands still while it waits for a talk (`QuestRun.getTalk`), and its row over the backpack is hidden.
+- New faces for the cow, the chicken and the chick (`tools/assets/portraits.py`).
+- Tests: `DialogTest`, `DialogFilesTest`. The quests made for tests have no talks. No golden changed.

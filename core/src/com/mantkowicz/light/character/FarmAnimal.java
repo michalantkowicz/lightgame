@@ -56,7 +56,7 @@ public abstract class FarmAnimal extends SpriteActor implements Creature {
     /** Its favourite thing, as an item: what its button shows and its dreams are about. */
     private final Crop favourite;
     /** Its face on the quest panel, e.g. a cow's. */
-    private final UiImage icon;
+    private final UiImage icon, portrait;
     /** How long since its last meal and stroke, its quests...: what goes with it through a door. */
     Shared shared = new Shared(); // package-visible: its trip to bed reads its part (BedtimeTrip.State)
     /** The bubble with the quest it offers. */
@@ -98,15 +98,17 @@ public abstract class FarmAnimal extends SpriteActor implements Creature {
     /**
      * @param favourite its favourite crop
      * @param icon      its face on the quest panel
+     * @param portrait  its face in the dialogs
      */
     protected FarmAnimal(GameActorType type, GameContext context, Sprite sprite, String description,
-            CropType favourite, UiImage icon) {
+            CropType favourite, UiImage icon, UiImage portrait) {
         super(type, context, sprite, Action.IDLE, description);
         resources = context.getResourcesService();
         events = context.getGameEventService();
         this.favourite = new Crop(favourite, resources);
         this.icon = icon;
-        shared.quests = new CreatureQuests(List.of(), icon);
+        this.portrait = portrait;
+        shared.quests = new CreatureQuests(List.of(), icon, portrait);
         zzz = new Zzz(resources.getUiImage(UiImage.ZZZ), context.getGameStage());
         dream = new DreamBubble(resources, context.getGameStage());
         offer = new OfferBubble(this, resources, events);
@@ -116,7 +118,7 @@ public abstract class FarmAnimal extends SpriteActor implements Creature {
 
     /** Its quests from Tiled (its {@code quests} property): it keeps them for good. */
     public void assignQuests(List<Quest> quests) {
-        shared.quests = new CreatureQuests(quests, icon);
+        shared.quests = new CreatureQuests(quests, icon, portrait);
     }
 
     /**
