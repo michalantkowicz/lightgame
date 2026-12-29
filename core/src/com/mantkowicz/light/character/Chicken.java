@@ -43,7 +43,8 @@ public class Chicken extends FarmAnimal implements Sheltered {
     private boolean mealWaiting;
 
     public Chicken(GameContext context, ChickenType type) {
-        super(CHICKEN, context, type.getSprite(), type.getDescription(), FAVOURITE, type.getIcon());
+        super(CHICKEN, context, type.getSprite(), type.getDescription(), FAVOURITE, type.getIcon(),
+                type.getPortrait());
         this.type = type;
         this.hunt = new CropHunt(this, context.getBoardService());
         this.trip = new BedtimeTrip(this, context.getBoardService(), type.getSecondsPerTile(), true);

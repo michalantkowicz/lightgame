@@ -8,7 +8,7 @@ import java.util.function.Supplier;
 
 /**
  * Every quest by the name Tiled gives it (an animal's {@code quests} property, e.g. "giveMilk,layEgg"). A new quest:
- * its class, and a line in the list below.
+ * its class, a line in the list below, and its texts ({@link Dialog}).
  */
 public final class QuestBook {
     private static final Map<String, Supplier<Quest>> QUESTS = new LinkedHashMap<>();
@@ -24,6 +24,11 @@ public final class QuestBook {
     /** Lists a quest under its name (the game's own above; tests add theirs). */
     public static void register(String name, Supplier<Quest> quest) {
         QUESTS.put(name, quest);
+    }
+
+    /** The names of all the quests listed. */
+    public static List<String> getNames() {
+        return new ArrayList<>(QUESTS.keySet());
     }
 
     /**

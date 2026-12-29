@@ -1,6 +1,6 @@
 {
   "atlas": "ui.atlas",
-  "uiJsonSha1": "627e95913c707a9044bd630a7aa40b3b30b32447",
+  "uiJsonSha1": "8c3e4d4e5c3c13786799446ac555cf475f4f8620",
   "images": {
     "backdrops_c1": {
       "frames": 1,
@@ -224,6 +224,21 @@
         5,
         7
       ]
+    },
+    "portraits/chick": {
+      "frames": 1,
+      "frameDuration": 0.12,
+      "playMode": "LOOP"
+    },
+    "portraits/chicken": {
+      "frames": 1,
+      "frameDuration": 0.12,
+      "playMode": "LOOP"
+    },
+    "portraits/cow": {
+      "frames": 1,
+      "frameDuration": 0.12,
+      "playMode": "LOOP"
     },
     "quest_arrow": {
       "frames": 1

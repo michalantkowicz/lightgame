@@ -9,12 +9,15 @@ import com.mantkowicz.light.character.Player;
 import com.mantkowicz.light.context.GameContext;
 import com.mantkowicz.light.event.BackpackItemEjectedEvent;
 import com.mantkowicz.light.quest.CreatureQuests;
+import com.mantkowicz.light.quest.Dialog;
 import com.mantkowicz.light.quest.Quest;
 import com.mantkowicz.light.quest.QuestJournal;
+import com.mantkowicz.light.quest.QuestRun;
 import com.mantkowicz.light.quest.Thing;
 import com.mantkowicz.light.resources.ResourcesService;
 import com.mantkowicz.light.ui.collect.ItemThrower;
 import com.mantkowicz.light.ui.hud.ActionButton;
+import com.mantkowicz.light.ui.hud.DialogView;
 import com.mantkowicz.light.ui.hud.Hud;
 
 import java.util.List;
@@ -25,6 +28,8 @@ import java.util.List;
  * <li>its clock: a quest going on runs out of time;</li>
  * <li>next to a creature offering a quest (a bubble over it), a button with the same picture instead of the bubble
  * (on the right of the row); tapping it starts the quest; with another quest going on, it shakes;</li>
+ * <li>a talk the quest waits for opens ({@link DialogView}), once the creature has eaten what it was given; the player may
+ * refuse there, and the quest ends;</li>
  * <li>next to the creature whose quest waits for something, while it can be given something: a button with that thing
  * (instead of its favourite's when that is the same thing); tapping it gives it one, from the quest's slot first, else
  * from the backpack ({@link Giving}: the buttons go, it is held up over the player, then hops over to the creature,
@@ -80,8 +85,9 @@ public class QuestFeature implements PlayerFeature {
         intoTheSlot(delta);
         rewardsOnceReady(delta);
         throwOutEjected();
-        if (giving.isOn()) {
-            return; // its buttons and bubbles have gone while something is given
+        talkOnceReady();
+        if (giving.hidesButtons()) {
+            return; // its buttons and bubbles have gone while something is given or they talk
         }
         Creature asking = askingCreature();
         Thing waited = asking == null ? null : journal.waitingFrom(quests(asking));
@@ -94,6 +100,29 @@ public class QuestFeature implements PlayerFeature {
         }
         if (asking != null && !CreatureButtons.isShown(questButton)) {
             addButton(asking, waited);
+        }
+    }
+
+    /** The talk the quest waits for opens; not while the creature still eats what it was given. */
+    private void talkOnceReady() {
+        QuestRun run = journal.getActive();
+        if (run == null || run.getTalk() == null || DialogView.isOpen(hud) || takesItsGift(run.getOwner())) {
+            return;
+        }
+        DialogView.open(hud, resources, Dialog.of(run.getQuest().getName()), run.getTalk(),
+                run.getOwner().getPortrait(), refused -> {
+                    journal.talked(refused);
+                    if (!refused) {
+                        restOnceDone(run.getOwner());
+                    }
+                });
+    }
+
+    /** Its quest done, the creature rests a while. */
+    private void restOnceDone(CreatureQuests owner) {
+        FarmAnimal animal = animalOf(owner);
+        if (animal != null && !journal.isRunningFor(owner)) {
+            animal.restAfterQuest();
         }
     }
 
@@ -204,9 +233,7 @@ public class QuestFeature implements PlayerFeature {
         }
         giftWait = MAX_GIFT_SECONDS;
         journal.delivered();
-        if (!journal.isRunningFor(owner) && creature instanceof FarmAnimal animal) {
-            animal.restAfterQuest();
-        }
+        restOnceDone(owner);
     }
 
     private boolean hasAny(Thing thing) {
@@ -237,7 +264,7 @@ public class QuestFeature implements PlayerFeature {
      * flies over into the quest's slot.
      */
     private void intoTheSlot(float delta) {
-        boolean empty = journal.isActive() && journal.getSlot() == null && !giving.isOn()
+        boolean empty = hud.getQuestPanel().isVisible() && journal.getSlot() == null && !giving.isOn()
                 && !hud.getQuestPanel().isShowingIntro(); // first the quest shows itself
         slotEmptyFor = empty ? slotEmptyFor + delta : 0;
         if (slotEmptyFor < SLOT_EMPTY_SECONDS) {
@@ -259,7 +286,7 @@ public class QuestFeature implements PlayerFeature {
     private void handOutRewards() {
         for (Thing reward : journal.takeRewards()) {
             Item item = reward.create(resources);
-            GameBoardActor giver = giver();
+            GameBoardActor giver = animalOf(journal.getRewardsFrom());
             boolean landed = giver != null && giver.getTile() != null
                     && thrower.throwOut(item, giver.getTile(), giver.getCenter(), player.getCenter());
             if (!landed && !thrower.throwOut(item, player.getTile(), player.getCenter())) {
@@ -268,10 +295,10 @@ public class QuestFeature implements PlayerFeature {
         }
     }
 
-    /** The creature (on this map) whose quest gave the rewards, or null. */
-    private FarmAnimal giver() {
+    /** The animal (on this map) with these quests, or null. */
+    private FarmAnimal animalOf(CreatureQuests quests) {
         for (Actor actor : context.getGameStage().getActors()) {
-            if (actor instanceof FarmAnimal animal && animal.getQuests() == journal.getRewardsFrom()) {
+            if (actor instanceof FarmAnimal animal && animal.getQuests() == quests) {
                 return animal;
             }
         }
@@ -281,7 +308,7 @@ public class QuestFeature implements PlayerFeature {
     /** What a quest gave comes once the creature has eaten what it was given and shown its hearts. */
     private void rewardsOnceReady(float delta) {
         giftWait = Math.max(0, giftWait - delta);
-        if (!giverTakesItsGift()) {
+        if (!takesItsGift(journal.getRewardsFrom())) {
             handOutRewards();
         }
     }
@@ -294,10 +321,10 @@ public class QuestFeature implements PlayerFeature {
         return takeOut(thing);
     }
 
-    /** Is the creature whose quest gave the rewards still getting up for, eating or enjoying its gift? */
-    private boolean giverTakesItsGift() {
-        FarmAnimal giver = giftWait > 0 ? giver() : null;
-        return giver != null && giver.isTakingAGift();
+    /** Is the creature with these quests still getting up for, eating or enjoying what it was given? */
+    private boolean takesItsGift(CreatureQuests quests) {
+        FarmAnimal animal = giftWait > 0 ? animalOf(quests) : null;
+        return animal != null && animal.isTakingAGift();
     }
 
     /** What was in the quest's slot when it ended jumps out next to the player; with nowhere to land, it is gone. */

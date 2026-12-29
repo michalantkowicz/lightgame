@@ -34,7 +34,7 @@ import java.util.function.BooleanSupplier;
  * them a line with the time left, shrinking from the right: green, yellow from {@link #YELLOW} of the time left, red
  * from {@link #RED}. On its top left corner a small round button with a red X: tapped, the quest is cancelled. Over the
  * third slot the quest's slot, golden: empty it shows the dark brown shape of what is wanted, else what was picked up
- * for the quest (tapped, it jumps out). Hidden while no quest goes on.
+ * for the quest (tapped, it jumps out). Hidden while no quest goes on or it waits for a talk.
  */
 public class QuestPanel extends Group {
     /** The time line turns yellow, then red, when this much of the time is left. */
@@ -223,13 +223,13 @@ public class QuestPanel extends Group {
         super.act(delta);
         intro.update(delta);
         QuestRun run = journal.getActive();
-        setVisible(run != null);
-        if (run == null) {
+        setVisible(run != null && run.getWaitingFor() != null); // not while they talk
+        if (!isVisible()) {
             return;
         }
         face.setDrawable(new TextureRegionDrawable(resources.getUiImage(run.getOwner().getIcon())));
         Thing thing = run.getWaitingFor();
-        if (thing != null && (!thing.getName().equals(shownThing) || run != shownRun)) {
+        if (!thing.getName().equals(shownThing) || run != shownRun) {
             shownThing = thing.getName();
             TextureRegionDrawable picture = new TextureRegionDrawable(thing.create(resources).getPicture());
             wanted.setDrawable(picture);
@@ -244,7 +244,10 @@ public class QuestPanel extends Group {
         slotItem.setDrawable(inSlot == null ? null : new TextureRegionDrawable(inSlot.getPicture()));
         slotItem.setVisible(arriving == 0 && !intro.isOn());
         shape.setVisible(inSlot == null || arriving > 0);
-        float left = run.getTimeFraction();
+        showTimeLeft(run.getTimeFraction());
+    }
+
+    private void showTimeLeft(float left) {
         line.setWidth(lineWidth * left);
         Color colour = left <= RED ? ALARM : left <= YELLOW ? AMBER : GREEN;
         line.setColor(colour.r, colour.g, colour.b, line.getColor().a); // its alpha fades in after the intro

@@ -65,7 +65,7 @@ final class CreatureButtons {
             public void clicked(InputEvent event, float x, float y) {
                 onClick.run();
             }
-        }, () -> !giving.isOn() && available.getAsBoolean(), over.getActor()); // all fade while something is given
+        }, () -> !giving.hidesButtons() && available.getAsBoolean(), over.getActor()); // all fade meanwhile
         context.getUiStage().addActor(button);
         return button;
     }

@@ -1,0 +1,29 @@
+{
+  ask: {
+    say: "Moo! I am so hungry."
+    answers: [
+      { text: "What food?", next: pumpkin }
+      { text: "Bye!", next: refused }
+    ]
+  }
+  pumpkin: {
+    say: "Could you bring me a pumpkin? {pumpkin}"
+    answers: [
+      { text: "Okay!", next: agreed }
+      { text: "Not now", next: refused }
+    ]
+  }
+  agreed: {
+    say: "Thank you! I will wait here."
+    answers: [{ text: "Bye bye!" }]
+  }
+  refused: {
+    say: "Oh. Come back soon!"
+    answers: [{ text: "Bye bye!", refuse: true }]
+  }
+
+  thanks: {
+    say: "Yummy! Here is some milk for you. {milk}"
+    answers: [{ text: "Thank you!" }]
+  }
+}
