@@ -1,6 +1,9 @@
 package com.mantkowicz.light.quest;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.mantkowicz.light.e2e.GameDriver;
+import com.mantkowicz.light.resources.UiFont;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -16,10 +19,14 @@ class DialogFilesTest {
     /** An answer longer than this doesn't fit its button. */
     private static final int LONGEST_ANSWER = 20;
 
+    private static BitmapFont.BitmapFontData font;
+
     /** The game's files are read through a running (headless) game. */
     @BeforeAll
     static void startTheGame() {
         GameDriver.start(GameDriver.defaultMap());
+        font = new BitmapFont.BitmapFontData(
+                Gdx.files.internal("ui-pack/fonts/" + UiFont.PIXEL_7X7.getFont() + ".fnt"), false);
     }
 
     @Test
@@ -53,12 +60,14 @@ class DialogFilesTest {
         }
     }
 
-    /** The font has every letter (ASCII only), and what is in braces has a picture. */
+    /** The font has every letter, and what is in braces has a picture. */
     private static void checkText(String where, String text) {
-        assertTrue(text.chars().allMatch(letter -> letter >= ' ' && letter <= '~'), where + ": '" + text + "'");
         for (String word : text.split(" ")) {
             if (word.startsWith("{")) {
                 Thing.named(word.substring(1, word.length() - 1));
+            } else {
+                assertTrue(word.chars().allMatch(letter -> font.hasGlyph((char) letter)),
+                        where + ": the font has no letter for all of '" + word + "'");
             }
         }
     }
