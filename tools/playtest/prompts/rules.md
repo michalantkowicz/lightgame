@@ -9,8 +9,10 @@ What you don't like, or what is only hard to understand, is not a bug: say that 
 
 # How the game is meant to work
 
-- You are the white rabbit. Tap a place on the ground and it walks there. It walks on the ground of the farm; water,
-  buildings, fences and fields' plants are in its way. The camera follows it; past the edge of the map it is black.
+- You are the white rabbit. Tap a place on the ground and it walks there; hold the finger and it follows the finger. A
+  tile chosen 2 tiles away or farther gets white, blinking corners until the rabbit is there. It walks on the ground of
+  the farm; water, buildings, fences and fields' plants are in its way. The camera follows it; past the edge of the map
+  it is black.
 - Bottom of the screen: three backpack slots, the rabbit's face, a thin bar with its stamina under it, and one big round
   button. The bar is always full for now (nothing uses it up); over green grass its green is hard to see. The big button
   shows a tool when there is one for the place the rabbit stands on (a scythe on tall grass, a fishing rod at the end of
