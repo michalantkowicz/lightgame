@@ -41,10 +41,11 @@ tiles by their place on the sheet. The script also draws a **barn**, 80×64 (5×
 
 **The villagers** who live in our own houses aren't in any pack either: `villagers.py` draws twelve animals in clothes
 (`VILLAGERS` lists them, each with its house), also only in the packs' palette. Each has a sheet `villager_<name>` with
-the row `idle` (8 frames of 32×32), a smaller one, `villager_<name>_small` (`SMALL`: the same pictures without some rows
-and columns of pixels; the hedgehog is small anyway; the big ones are kept for story pictures), and the UI pieces `villager_<name>/calm`, `/happy`, `/sad` and `/surprised` (32×32).
-They are saved in both pack folders and in `assets-src/villagers/` (committed), and aren't packed for the game until
-the `Sprite` and `UiImage` enums list them.
+the row `idle` (8 frames of 32×32), a smaller one, `villager_<name>_small` (the same pictures without some rows and
+columns of pixels, `SMALL`; only the hedgehog's is drawn anew), and the UI pieces `villager_<name>/calm`, `/happy`,
+`/sad` and `/surprised` (32×32). The small ones are for the game, the big ones are kept for story pictures. They are
+saved in both pack folders and in `assets-src/villagers/` (committed), and aren't packed for the game until the `Sprite`
+and `UiImage` enums list them.
 
 **The frog** comes from the early-access "Plant update 2" (Sprout Sorry pack), its two sheets copied into the sprites
 pack folder as `Sprout Sorry pack/Plant update 2/frog/` (`frog_spritesheet.png` green, `frog_spritesheet2.png` pale

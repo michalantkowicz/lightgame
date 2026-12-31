@@ -391,7 +391,27 @@ def hedgehog_head(fur):
 
 
 def hedgehog(frame, clothes, fur, finds):
-    """Small, hardly bigger than the player. finds: draws what is stuck on its spines."""
+    """finds: draws what is stuck on its spines."""
+    back = Layer()
+    bristle = 1 if frame in (2, 3) else 0  # its spines stand up for a moment
+    low = BREATH[frame]
+    back.blob(7, 9 + low, 24, 26, 6, fur[2])
+    for x in range(9, 23, 3):
+        back.box(x, 7 + low - bristle + abs(x - 15) // 5, x, 11 + low, fur[1])
+    for y in range(12, 25, 3):
+        back.both(6 - bristle, y + low, 8, y + low, fur[1])
+    back.both_dots(fur[4], (9, 14), (8, 18), (9, 22), (11, 11), (14, 10))
+    head = hedgehog_head(fur)
+    head.both(14, 19, 15, 19, INK_SOFT)
+    small_eyes(head, frame, 12, 14)
+    out = compose(frame, small_body(frame, clothes, CREAM), Layer(), back, WOOD[0])
+    out.put(head, dy=low)
+    finds(out, low - bristle)
+    return out
+
+
+def small_hedgehog(frame, clothes, fur, finds):
+    """Hardly bigger than the player; drawn anew, as leaving pixels out would harm its spines."""
     low = BREATH[frame]
     bristle = 1 if frame in (2, 3) else 0  # its spines stand up for a moment
     back = Layer()
@@ -419,7 +439,7 @@ def hedgehog(frame, clothes, fur, finds):
     return out
 
 
-def apple(p, dy, face=False):
+def apple(p, dy, face=False, tiny=False):
     fruit = Layer()
     if face:
         fruit.blob(20, 0, 27, 7, 2, ROSE[3])
@@ -428,9 +448,14 @@ def apple(p, dy, face=False):
         fruit.box(25, 0, 27, 0, LEAF[3])
         p.put(fruit)
         return
-    fruit.box(18, 9, 20, 11, ROSE[3])
-    fruit.dots(ROSE[6], (18, 9))
-    fruit.dots(LEAF[3], (20, 8))
+    if tiny:
+        fruit.box(18, 9, 20, 11, ROSE[3])
+        fruit.dots(ROSE[6], (18, 9))
+        fruit.dots(LEAF[3], (20, 8))
+    else:
+        fruit.blob(18, 5, 22, 9, 1, ROSE[3])
+        fruit.dots(ROSE[6], (19, 6))
+        fruit.dots(LEAF[3], (21, 4), (22, 4))
     p.put(fruit, dy=dy, line=ROSE[0])
 
 
@@ -1008,6 +1033,8 @@ SMALL = {
 
 
 def small(name, frame):
+    if name == "hedgehog_apple":
+        return small_hedgehog(frame, ROSE, RUST, lambda p, dy: apple(p, dy, tiny=True))
     draw, still, rows, columns = SMALL[name]
     out = smaller(draw(frame), frame, still, rows, columns)
     if name == "bear":
@@ -1034,10 +1061,9 @@ def main():
         idle.save(idle_folder / f"{name}.png")
         faces.save(faces_folder / f"{name}.png")
         idle.save(COMMITTED / f"{name}_idle.png")
-        if name in SMALL:
-            idle = Image.fromarray(np.hstack([small(name, frame).a for frame in range(FRAMES)]))
-            idle.save(idle_folder / f"{name}_small.png")
-            idle.save(COMMITTED / f"{name}_small_idle.png")
+        idle = Image.fromarray(np.hstack([small(name, frame).a for frame in range(FRAMES)]))
+        idle.save(idle_folder / f"{name}_small.png")
+        idle.save(COMMITTED / f"{name}_small_idle.png")
         faces.save(COMMITTED / f"{name}_faces.png")
     print(f"{len(VILLAGERS)} villagers saved in {idle_folder}, {faces_folder} and {COMMITTED}")
 

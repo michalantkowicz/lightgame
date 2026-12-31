@@ -1639,6 +1639,6 @@ Stardew Valley's; the owner picked "bite, then catch the leap").
   round doll in different hats (owner: "too AI"): what makes the species comes first. Each has an idle animation and
   four faces for the talks: calm, happy, sad, surprised (a small open mouth, no wide eyes). Pictures only: they aren't
   in the game yet.
-- Each villager but the hedgehog (small anyway) comes in two sizes, a big one, about 1.5 times as tall as the player, and
+- Each villager comes in two sizes, a big one, about 1.5 times as tall as the player, and
   a small one (`_small`), little taller than it: the player is a child, huge strangers may scare it. The game gets the
   small ones; the big ones stay in `assets-src/villagers/` for pictures shown at points of a story (owner).
