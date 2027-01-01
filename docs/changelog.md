@@ -1644,3 +1644,14 @@ Stardew Valley's; the owner picked "bite, then catch the leap").
   small ones; the big ones stay in `assets-src/villagers/` for pictures shown at points of a story (owner).
 - `assets-src/maps/world.world`: a Tiled world, to see all the islands together and move them around; so far only level 1
   is in it. Only for Tiled: the asset tool and the game don't read it.
+
+## 2027‑01‑01, the player fits the villagers (branch `player-redraw`)
+
+- **The player's pictures, a little bigger and richer** (owner: "improvement, not the revolution"): on the map 16×19
+  pixels instead of 14×16 (the small villagers are 18–25 tall), with the villagers' tall eyes, a nose and a mouth, rosy
+  cheeks, shade on the fur, a two-tone kerchief, a shiny bell and a fluffy tail. All its animations (also the ones the
+  game doesn't play yet), and all the emotes of its face, which keep their size. `tools/assets/player.py` makes them from
+  the packs' own frames, so every pose and timing is as before, and no atlas got bigger.
+- It stands on its tile as before; its head sticks out 3 art pixels more, so what shows over it (a thing held up, the
+  heart) starts higher: `Player.OVER_ITS_TILE`. The fishing line starts at the rod's tip, 1 art pixel higher now.
+- No golden changed.

@@ -8,6 +8,7 @@ pip3 install pillow                                   # once
 python3 tools/assets/scythe_animation.py               # once per pack copy: the rabbit's scythe swing (see below)
 python3 tools/assets/net_icon.py                       # once per pack copy: the fishing net's icon (see below)
 python3 tools/assets/houses.py                         # once per pack copy: our own village houses (see below; needs numpy)
+python3 tools/assets/player.py                         # once per copy of both packs, after scythe_animation.py: the player (see below; needs numpy)
 python3 tools/assets/villagers.py                      # once per copy of both packs: the villagers (see below; needs numpy)
 python3 tools/assets/hand_pointer.py                   # once per UI pack copy: the hand pointer (see below)
 python3 tools/assets/swap_icon.py                      # once per UI pack copy: the swap icon (see below)
@@ -59,6 +60,13 @@ animation side.png`, its rows 1-4 as `cast_left`, `wait_left`, `bite_left`, `pul
 (`fishing_bobber`), the rod's icon (`fishing_rod_2.png`), the leaping fish (`mediuml fish.png`, unused since the fishing game changed) and the fish
 (`Fish Sprites.png`: its first row, `caught`, the caught fish and some in the fishing game; its fourth, `swim`, for the
 clownfish). The other Ocean Pack files are ignored for now.
+
+**The player** is the packs' rabbit, a little bigger and richer, to fit the villagers. `player.py` makes it from the packs'
+sheets, every frame: on the map each gets three more rows and two more columns (one from the side), then details (a
+nose, a mouth, cheeks, shade on the fur, folds on the kerchief, a shiny bell); tools keep their size and move with the
+paw. The face's emotes keep their size (32×32) and get the same details. Saved as `Characters/Player.png`,
+`Ocean Pack/Player fishing.png` and `Emotes/Player emotes.png` in the pack folders only, never committed: they are made
+from the packs' pictures.
 
 **The scythe swing** isn't in the pack. `scythe_animation.py` makes it from the rabbit's `chop_down` row: the axe taken
 out (its four colours appear nowhere else on the rabbit) and a scythe drawn where it was held, a longer handle and a

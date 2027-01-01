@@ -62,9 +62,9 @@
      "split": {"backdrops_c1": [7, 7, 7, 7]}},
     {"file": "UI Sprites/Dialouge UI/Emotes/Teemo Basic emote animations sprite sheet.png", "name": "emotes",
      "frame": [32, 32], "animation": {"duration": 120}},
-    {"file": "UI Sprites/Dialouge UI/Emotes/Teemo premium emote animations sprite sheet-export.png", "name": "emotes_premium",
+    {"file": "UI Sprites/Dialouge UI/Emotes/Player emotes.png", "name": "emotes_premium",
      "frame": [32, 32], "animation": {"duration": 120}},
-    {"file": "UI Sprites/Dialouge UI/Emotes/Teemo premium emote animations sprite sheet-export.png", "name": "teemo_surprised",
+    {"file": "UI Sprites/Dialouge UI/Emotes/Player emotes.png", "name": "teemo_surprised",
      "frame": [32, 32], "offset": [96, 1120], "columns": 6, "rowCount": 1, "animation": {"duration": 200}},
 
     {"file": "UI Sprites/Mouse sprites/*.png", "prefix": "mouse_"},
@@ -124,6 +124,7 @@
   "ignore": [
     "UI Sprites/ALL UI ASSETS on one sheet.png",
     "UI Sprites/Dialouge UI/Character Backdrop-frame/character_backdrops.png",
+    "UI Sprites/Dialouge UI/Emotes/Teemo premium emote animations sprite sheet-export.png",
     "UI Sprites/Other UI sprites/Selectors/Selectorst.png",
     "UI Sprites/Other UI sprites/Sliders/Sliders.png",
     "UI Sprites/Other UI sprites/Xs and check marks/1s/",

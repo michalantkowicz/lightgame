@@ -205,7 +205,7 @@ public class CreatureFeature implements PlayerFeature {
     private void heartOnceTheHandIsGone() {
         if (heartAfterTheHand && !CreatureButtons.isShown(strokeButton)) {
             heartAfterTheHand = false;
-            new FloatingPicture("heart", heart, HEART_SCALE).showOver(player, HEART_GAP);
+            new FloatingPicture("heart", heart, HEART_SCALE).showOver(player, Player.OVER_ITS_TILE + HEART_GAP);
         }
     }
 

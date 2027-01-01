@@ -17,7 +17,8 @@
     "  leaf every 16px), so no grid cuts them right. Animating doors needs frames given as rectangles (not supported yet).",
     "'Premium Charakter Spritesheet with scythe.png' and 'scythe icon.png' aren't in the pack:",
     "  tools/assets/scythe_animation.py makes them (the rabbit's sheet plus a 'scythe_down' row, and the scythe's item",
-    "  icon); run it once after copying the pack. The rabbit reads the first instead of the original, which is ignored.",
+    "  icon); run it once after copying the pack. tools/assets/player.py makes the player from it, and from the fishing",
+    "  sheet: 'Characters/Player.png' and 'Ocean Pack/Player fishing.png', which the game reads instead.",
     "'fishing net icon.png' isn't in the pack either: tools/assets/net_icon.py draws it; run it once after copying the pack."
   ],
   "tileSize": 16,
@@ -133,7 +134,7 @@
   ],
 
   "sprites": [
-    {"name": "rabbit", "file": "Characters/Premium Charakter Spritesheet with scythe.png", "frame": [48, 48],
+    {"name": "rabbit", "file": "Characters/Player.png", "frame": [48, 48],
      "duration": 100,
      "rows": ["idle_down", "idle_up", "idle_right", "idle_left",
               "walk_down", "walk_up", "walk_right", "walk_left",
@@ -254,7 +255,7 @@
     {"name": "item_shadow", "file": "Objects/Items/item shadow.png", "frame": [16, 16]},
     {"name": "grass_tuft", "file": "Objects/Mushrooms, Flowers, Stones.png", "frame": [16, 16], "offset": [0, 32],
      "columns": 4, "rowCount": 1, "rows": {"0": "grow"}},
-    {"name": "rabbit_fishing", "file": "Ocean Pack/fishing animation side.png", "frame": [48, 48], "duration": 100, "rows": {"1": "cast_left", "2": "wait_left", "3": "bite_left", "4": "pull_left"}},
+    {"name": "rabbit_fishing", "file": "Ocean Pack/Player fishing.png", "frame": [48, 48], "duration": 100, "rows": {"1": "cast_left", "2": "wait_left", "3": "bite_left", "4": "pull_left"}},
     {"name": "fishing_bobber", "file": "Ocean Pack/fishing water splash frames and rod.png", "frame": [32, 32], "duration": 150, "rowCount": 5, "rows": {"0": "drop", "1": "bob", "3": "dip", "4": "splash"}},
     {"name": "fishing_rod_icon", "file": "Ocean Pack/fishing_rod_2.png", "frame": [16, 16], "rows": {"0": "icon"}},
     {"name": "fish_leap", "file": "Ocean Pack/mediuml fish.png", "frame": [16, 16], "duration": 80, "rows": {"0": "leap"}},
@@ -300,6 +301,8 @@
 
   "ignore": [
     "Characters/Premium Charakter Spritesheet.png",
+    "Characters/Premium Charakter Spritesheet with scythe.png",
+    "Ocean Pack/fishing animation side.png",
     "Ocean Pack/big fish 2 swimming in cirkels.png",
     "Ocean Pack/fishing animation back.png",
     "Ocean Pack/fishing animation front.png",

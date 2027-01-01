@@ -49,6 +49,7 @@ redistributing them). A tool turns it into what the game and Tiled need, and onl
    row) and the scythe's icon, saved into the pack folder:
    ```sh
    python3 tools/assets/scythe_animation.py
+   python3 tools/assets/player.py
    ```
 4. Run the tool with the sprites pack's path. It finds the UI pack next to it (or give it with `--ui`) and remembers
    both paths for next time:
