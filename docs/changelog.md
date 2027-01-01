@@ -1618,3 +1618,40 @@ Stardew Valley's; the owner picked "bite, then catch the leap").
 - Bug (found by the owner): a tap on a face or a bubble in a talk walked the rabbit to the tile under it; now every tap
   stays in the talk.
 - Tests: `DialogTest`, `DialogFilesTest` (every help and tip can be shown). No golden changed.
+
+## 2026‑12‑31, our own village houses (branch `village-houses`)
+
+- **Thirteen houses for the player and the villagers** (owner: the packs' houses don't suit), drawn from scratch by
+  `tools/assets/houses.py` in the packs' palette, 80×80 (the barn is 81×70): rabbit's (ears on a brown roof), mushroom,
+  fisher's, burrow, tree, stump, cave, three thatched ones and three shops (bread, carrots, cakes).
+- **A barn** in the shape of the brick one, in the coop's style (boards, small arched windows, cream trim) under a straw
+  roof, with a hayloft: the tileset `village_barn`, 80×64. In size between the brick barn and the coop, its door one tile
+  wide (owner). The map still has the brick one.
+- One Tiled tileset, `village_houses`, five houses in a row. Not on any map yet: the doors are only pictures, going in
+  needs a `DOOR` object and a map of the inside, as the barn and the coop have. The game's tile atlas gets a house once
+  a map uses it.
+- The single pictures are in `assets-src/houses/` too (committed: nothing in them comes from the packs). No game code
+  changed.
+- **Twelve villagers** for the houses (owner: animals in clothes, no people), drawn by `tools/assets/villagers.py`: a
+  snail (mushroom), a seal (fisher's), a fox (burrow), a hedgehog with an apple (tree), a bear hugging a pot of
+  honey (cave), a woodpecker (stump), a beaver, an otter and a marmot (thatched houses), and in the shops a marmot
+  (bread), a beaver (carrots) and an otter who paints (cakes). The first seal, bear, woodpecker and otter were one
+  round doll in different hats (owner: "too AI"): what makes the species comes first. Each has an idle animation and
+  four faces for the talks: calm, happy, sad, surprised (a small open mouth, no wide eyes). Pictures only: they aren't
+  in the game yet.
+- Each villager comes in two sizes, a big one, about 1.5 times as tall as the player, and
+  a small one (`_small`), little taller than it: the player is a child, huge strangers may scare it. The game gets the
+  small ones; the big ones stay in `assets-src/villagers/` for pictures shown at points of a story (owner).
+- `assets-src/maps/world.world`: a Tiled world, to see all the islands together and move them around; so far only level 1
+  is in it. Only for Tiled: the asset tool and the game don't read it.
+
+## 2027‑01‑01, the player fits the villagers (branch `player-redraw`)
+
+- **The player's pictures, a little bigger and richer** (owner: "improvement, not the revolution"): on the map 16×19
+  pixels instead of 14×16 (the small villagers are 18–25 tall), with the villagers' tall eyes, a nose and a mouth, rosy
+  cheeks, shade on the fur, a two-tone kerchief, a shiny bell and a fluffy tail. All its animations (also the ones the
+  game doesn't play yet), and all the emotes of its face, which keep their size. `tools/assets/player.py` makes them from
+  the packs' own frames, so every pose and timing is as before, and no atlas got bigger.
+- It stands on its tile as before; its head sticks out 3 art pixels more, so what shows over it (a thing held up, the
+  heart) starts higher: `Player.OVER_ITS_TILE`. The fishing line starts at the rod's tip, 1 art pixel higher now.
+- No golden changed.

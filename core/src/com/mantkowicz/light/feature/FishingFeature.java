@@ -239,9 +239,9 @@ public class FishingFeature implements PlayerFeature {
         bobber.dropIn(() -> bobber.bob(bobs, () -> bobber.pullUnder(this::bitten)));
     }
 
-    /** Where the rod's tip is while the rabbit waits: 16 art pixels left of its picture's middle, 1 above. */
+    /** Where the rod's tip is while the rabbit waits: 16 art pixels left of its picture's middle, 2 above. */
     private Vector2 rodTip() {
-        return player.getCenter().add(-16 * WorldScale.PIXEL_SCALE, WorldScale.PIXEL_SCALE / 2f);
+        return player.getCenter().add(-16 * WorldScale.PIXEL_SCALE, WorldScale.PIXEL_SCALE * 1.5f);
     }
 
     /** The bobber is gone under: the rod shakes, "!!!", and the paw says: tap! */

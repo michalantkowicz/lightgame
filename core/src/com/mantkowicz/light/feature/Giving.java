@@ -128,7 +128,7 @@ public class Giving implements PlayerFeature {
 
     private void keepOverTheHead() {
         held.setPosition(Math.round(player.getX() + (player.getWidth() - held.getWidth()) / 2f),
-                player.getY() + player.getHeight() - INTO_THE_HEAD);
+                player.getY() + player.getHeight() + Player.OVER_ITS_TILE - INTO_THE_HEAD);
     }
 
     /** It hops over to the creature in an arc; the creature gets it as it lands. */

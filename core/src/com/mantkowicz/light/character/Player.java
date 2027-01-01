@@ -36,6 +36,8 @@ public class Player extends GameBoardActor implements Collecting {
     /** The rabbit's sprite sheet; the player is one tile big, the picture sticks out. */
     private static final Sprite SPRITE = Sprite.RABBIT;
     private static final String DESCRIPTION = "player";
+    /** How far its head sticks out of its tile (3 art pixels): what shows over its head starts from there (written out: PMD's import limit). */
+    public static final float OVER_ITS_TILE = 3 * com.mantkowicz.light.board.WorldScale.PIXEL_SCALE;
     /** Walking pace: seconds to cross one tile (bigger is slower). */
     private static final float SECONDS_PER_TILE = 0.4f;
     /** How high the rabbit hops (px) and how long one hop takes: two hops per tile. */

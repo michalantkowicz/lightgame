@@ -1,6 +1,6 @@
 {
   "atlas": "sprites.atlas",
-  "packJsonSha1": "ce1387634f4c9ae326eda644856f4b47e91ffc27",
+  "packJsonSha1": "3d9b73159d28e15e1c2049d37ae246ffc451239e",
   "sheets": {
     "chest": {
       "frameWidth": 48,
@@ -235,10 +235,10 @@
     "rabbit": {
       "frameWidth": 48,
       "frameHeight": 48,
-      "trimX": 2,
+      "trimX": 1,
       "trimY": 7,
-      "width": 43,
-      "height": 34,
+      "width": 44,
+      "height": 37,
       "anchorX": 24,
       "anchorY": 24
     },
@@ -247,8 +247,8 @@
       "frameHeight": 48,
       "trimX": 3,
       "trimY": 16,
-      "width": 33,
-      "height": 31,
+      "width": 34,
+      "height": 32,
       "anchorX": 24,
       "anchorY": 24
     },
