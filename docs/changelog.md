@@ -1642,3 +1642,5 @@ Stardew Valley's; the owner picked "bite, then catch the leap").
 - Each villager comes in two sizes, a big one, about 1.5 times as tall as the player, and
   a small one (`_small`), little taller than it: the player is a child, huge strangers may scare it. The game gets the
   small ones; the big ones stay in `assets-src/villagers/` for pictures shown at points of a story (owner).
+- `assets-src/maps/world.world`: a Tiled world, to see all the islands together and move them around; so far only level 1
+  is in it. Only for Tiled: the asset tool and the game don't read it.
