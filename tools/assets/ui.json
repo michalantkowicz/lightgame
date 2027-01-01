@@ -48,6 +48,8 @@
     {"file": "UI Sprites/Dialouge UI/Dream bubble.png", "name": "dream_bubble"},
     {"file": "UI Sprites/Dialouge UI/Portraits.png", "name": "portraits", "frame": [32, 32], "rows": ["cow", "chicken", "chick"],
      "animation": {"duration": 120}},
+    {"file": "UI Sprites/Dialouge UI/Villagers/*.png", "prefix": "villager_", "frame": [32, 32],
+     "rows": ["calm", "happy", "sad", "surprised"], "animation": {"duration": 120}},
     {"file": "UI Sprites/Dialouge UI/dialog box small.png", "name": "dialog_box_small", "split": [6, 6, 6, 6]},
     {"file": "UI Sprites/Dialouge UI/dialog box medium.png", "name": "dialog_box_medium", "split": [6, 6, 6, 6]},
     {"file": "UI Sprites/Dialouge UI/dialog box big.png", "name": "dialog_box_big", "split": [6, 6, 6, 6]},

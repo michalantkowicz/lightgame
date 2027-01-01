@@ -7,6 +7,8 @@ changes, or after editing a level in Tiled.
 pip3 install pillow                                   # once
 python3 tools/assets/scythe_animation.py               # once per pack copy: the rabbit's scythe swing (see below)
 python3 tools/assets/net_icon.py                       # once per pack copy: the fishing net's icon (see below)
+python3 tools/assets/houses.py                         # once per pack copy: our own village houses (see below; needs numpy)
+python3 tools/assets/villagers.py                      # once per copy of both packs: the villagers (see below; needs numpy)
 python3 tools/assets/hand_pointer.py                   # once per UI pack copy: the hand pointer (see below)
 python3 tools/assets/swap_icon.py                      # once per UI pack copy: the swap icon (see below)
 python3 tools/assets/day_clock_arrows.py               # once per UI pack copy: the day clock's steepest arrows (see below)
@@ -28,6 +30,22 @@ Python.
 `wooden_door`). Each house sheet holds nine houses (64×64, 4×4 tiles), the brick one three (96×80, 6×5 tiles). The
 door's opening (8 frames of 48×48) is also a sprite sheet, `wooden_door` (row `open`), not packed for the game until
 the `Sprite` enum lists it.
+
+**Our own houses** aren't in any pack: `houses.py` draws thirteen, 80×80 each (5×5 tiles), in the packs' palette (none of
+their pixels, so these may be committed): a rabbit's, a mushroom, a fisher's, a burrow, a tree, a stump, a cave, three
+thatched ones and three shops (bread, carrots, cakes). It saves them in the sprites pack folder as `Village pack/own
+houses/Houses.png`, five in a row, which `pack.json` reads as the tileset `village_houses`, and each on its own in
+`single/` there and in `assets-src/houses/` (committed). A new house goes at the end of `HOUSES`: maps remember the
+tiles by their place on the sheet. The script also draws a **barn**, 80×64 (5×4 tiles, `Barn.png`, the tileset
+`village_barn`), its door in the middle column.
+
+**The villagers** who live in our own houses aren't in any pack either: `villagers.py` draws twelve animals in clothes
+(`VILLAGERS` lists them, each with its house), also only in the packs' palette. Each has a sheet `villager_<name>` with
+the row `idle` (8 frames of 32×32), a smaller one, `villager_<name>_small` (the same pictures without some rows and
+columns of pixels, `SMALL`; only the hedgehog's is drawn anew), and the UI pieces `villager_<name>/calm`, `/happy`,
+`/sad` and `/surprised` (32×32). The small ones are for the game, the big ones are kept for story pictures. They are
+saved in both pack folders and in `assets-src/villagers/` (committed), and aren't packed for the game until the `Sprite`
+and `UiImage` enums list them.
 
 **The frog** comes from the early-access "Plant update 2" (Sprout Sorry pack), its two sheets copied into the sprites
 pack folder as `Sprout Sorry pack/Plant update 2/frog/` (`frog_spritesheet.png` green, `frog_spritesheet2.png` pale
